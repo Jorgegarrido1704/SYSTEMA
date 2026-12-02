@@ -278,7 +278,7 @@ var dat = {!! json_encode($datosP) !!};
                                                  <div class="col-lg-2 col-xl-2 mb-4">
                                                     <div class="form-group">
                                                         <label class="po-label" for="qty">{{ __('Qty') }}</label>
-                                                        <input type="number" name="qty" id="qty" min="1" class="form-control" minlength="10" maxlength="10" required>
+                                                        <input type="number" name="qty" id="qty" min="1" class="form-control" value="1" required>
                                                     </div>
                                                 </div>
                                                 <div class="col-lg-6 col-xl-6 mb-4">
