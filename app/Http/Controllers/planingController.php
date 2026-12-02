@@ -427,17 +427,32 @@ class planingController extends Controller
         }
         $tiempos = date('d-m-Y H:i');
 
-        if ($wo != '') {
-            $registros = regPar::select('codeBar')->where('wo', $wo)->first();
-            DB::table('registro')->where('wo', $wo)->update(['donde' => 'En espera de corte', 'count' => 2]);
-            DB::table('tiempos')->where('info', $registros->codeBar)->update(['planeacion' => $tiempos]);
-            DB::table('registroparcial')->where('wo', '=', $wo)->update(['precut' => DB::raw('planpar'), 'planpar' => 0]);
-            $registroTiempo = new regParTime;
-            $registroTiempo->codeBar = $wo;
-            $registroTiempo->qtyPar = 0;
-            $registroTiempo->area = $value.'/'.$cat.'/ entregado a corte';
-            $registroTiempo->fechaReg = carbon::now()->toDateTimeString();
-            $registroTiempo->save();
+        if (! empty($wo)) {
+            DB::transaction(function () use ($wo, $tiempos, $value, $cat) {
+                $registro = regPar::select('codeBar')->where('wo', $wo)->firstOrFail();
+
+                DB::table('registro')
+                    ->where('wo', $wo)
+                    ->update(['donde' => 'En espera de corte', 'count' => 2]);
+
+                DB::table('tiempos')
+                    ->where('info', $registro->codeBar)
+                    ->update(['planeacion' => $tiempos]);
+
+                DB::table('registroparcial')
+                    ->where('wo', $wo)
+                    ->update([
+                        'precut' => DB::raw('planpar'),
+                        'planpar' => 0,
+                    ]);
+
+                regParTime::create([
+                    'codeBar' => $wo,
+                    'qtyPar' => 0,
+                    'area' => "{$value}/{$cat}/ entregado a corte",
+                    'fechaReg' => Carbon::now(),
+                ]);
+            });
 
             return redirect('planing')->with('response', 'Record updated');
         } else {
