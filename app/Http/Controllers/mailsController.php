@@ -157,7 +157,10 @@ class mailsController extends Controller
                 'naldan@mx.bergstrominc.com',
                 'jruiz@mx.bergstrominc.com',
                 'dmartinez@mx.bergstrominc.com',
-                'rramirez@mx.bergstrominc.com'];
+                'rramirez@mx.bergstrominc.com',
+                'mlguzman@mx.bergstrominc.com',
+
+            ];
             workScreduleModel::where('pn', '=', $accion->pn)->orderby('id', 'desc')->first()->update(['documentsApproved' => carbon::now()->format('Y-m-d')]);
 
             Mail::to($receivers)->send(new firmasCompletas($accion, 'Firmas Completas NPI'));
@@ -190,9 +193,10 @@ class mailsController extends Controller
                 'fsuarez@mx.bergstrominc.com',
                 'dflores@mx.bergstrominc.com',
                 'jrodriguez@mx.bergstrominc.com',
-                'ehsuarezdiaz@mx.bergstrominc.com',
+                'hsuarez@mx.bergstrominc.com',
                 'dmartinez@mx.bergstrominc.com',
                 'jorgesalazar@mx.bergstrominc.com',
+                'mlguzman@mx.bergstrominc.com',
 
             ];
             Mail::to($receivers)->send(new desviacionesEmails($accion, 'Desviacion aprobada'));
@@ -221,9 +225,10 @@ class mailsController extends Controller
             'fsuarez@mx.bergstrominc.com',
             'dflores@mx.bergstrominc.com',
             'jrodriguez@mx.bergstrominc.com',
-            'ehsuarezdiaz@mx.bergstrominc.com',
+            'hsuarez@mx.bergstrominc.com',
             'dmartinez@mx.bergstrominc.com',
             'jorgesalazar@mx.bergstrominc.com',
+            'mlguzman@mx.bergstrominc.com',
         ];
         desviation::where('id', '=', $idq)->update(['fing' => carbon::now()->format('d-m-y H:i'), 'fcal' => carbon::now()->format('d-m-y H:i'), 'count' => 5, 'rechazo' => $rechaso]);
         $accion = desviation::where('id', '=', $idq)->first();

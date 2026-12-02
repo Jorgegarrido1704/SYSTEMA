@@ -394,21 +394,18 @@ class planingController extends Controller
                 $content['reqDay'] = $request->input('Reqday');
                 workScreduleModel::where('pn', $np)->orderby('id', 'desc')->first()->update(['UpOrderDate' => carbon::now()->format('Y-m-d')]);
                 $recipients = [
-                    'jguillen@mx.bergstrominc.com',
+                    'hsuarez@mx.bergstrominc.com',
                     'drocha@mx.bergstrominc.com',
-                    'jcervera@mx.bergstrominc.com',
                     'jcrodriguez@mx.bergstrominc.com',
                     'dvillalpando@mx.bergstrominc.com',
-                    'egaona@mx.bergstrominc.com',
                     'rramirez@mx.bergstrominc.com',
                     'jolaes@mx.bergstrominc.com',
                     'lramos@mx.bergstrominc.com',
                     'emedina@mx.bergstrominc.com',
                     'jgarrido@mx.bergstrominc.com',
-                    'ediaz@mx.bergstrominc.com',
                     'dmartinez@mx.bergstrominc.com',
-                    'jgamboa@mx.bergstrominc.com',
                     'apreciado@mx.bergstrominc.com',
+                    'mlguzman@mx.bergstrominc.com',
                 ];
                 Mail::to($recipients)->send(new \App\Mail\PPAPING($subject, $content));
             }
