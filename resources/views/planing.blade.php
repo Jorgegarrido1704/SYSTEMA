@@ -243,7 +243,7 @@ var dat = {!! json_encode($datosP) !!};
                                 <div class="card-body" id="ChangeOrders" style="overflow-y: auto; height: 360px; background-color: #e0e0e0">
                                     <div class="form-container">
                                         <form class="" action="{{ route('pos') }}" method="GET">
-                                            @csrf
+                                            
                                             <div class="row">
                                                 <div class="col-lg-2 col-xl-2 mb-4">
                                                             <div class="form-group">
