@@ -232,7 +232,7 @@ class PpapIngController extends Controller
         $cuenta = $request->input('count');
         $info = $request->input('info');
         $today = date('d-m-Y H:i');
-        $regpart = regPar::where('codeBar', $info)->update([
+        regPar::where('codeBar', $info)->update([
             'planpar' => 0, 'precut' => 0, 'tobecut' => 0, 'cortPar' => 0, 'preterm' => 0,
             'tobeterm' => 0, 'libePar' => 0, 'preassembly' => 0, 'tobeassembly' => 0, 'ensaPar' => 0, 'preCalidad' => 0,
             'preloom' => 0, 'tobeloom' => 0, 'loomPar' => 0, 'testPar' => 0, 'preemba' => 0, 'embPar' => 0, 'eng' => 0,
@@ -255,7 +255,7 @@ class PpapIngController extends Controller
             $regIng->codigo = $value;
             $regIng->area = $area;
             $regIng->save();
-            $updateCantidad = DB::table('registroparcial')->where('codeBar', '=', $info)->update([$mas => $datos->orgQty]);
+            regPar::where('codeBar', '=', $info)->update([$mas => $newQty]);
         }
 
         if ($cuenta == 17 || $cuenta == 2 || $cuenta == 3) {
