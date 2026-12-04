@@ -382,7 +382,8 @@
     "Shift 2": "Turno 2",
     "Reactive and Finish Orders":"Reactivar y finalizar ordenes",
     "Finish Work Order":"Finalizar orden",
-    "Reactivate Work Order":"Reactivar orden"
+    "Reactivate Work Order":"Reactivar orden",
+    "Moviments in WO": "Movimientos en la orden de trabajo"
 
 
 }

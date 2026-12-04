@@ -24,7 +24,7 @@
  </div>
  <div class="row">
     <!-- Escanner -->
-     <div class="col-xl-12 col-lg-12" >
+     <div class="col-xl-6 col-lg-6" >
         <div class="card shadow mb-4">
 
             <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between" style="max-height: 25px">
@@ -39,6 +39,26 @@
                     <input class="form-control" type="text" id="controlWoSearch" name="controlWoSearch" placeholder="WO" max_length="6" onchange="whereIsTheOrder(this.value)">
                 </div>
                 <div id='WhereIsTheOrder'></div>
+
+
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-6 col-lg-6" >
+        <div class="card shadow mb-4">
+
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between" style="max-height: 25px">
+                <h6 class="m-0 font-weight-bold text-primary">{{__('Moviments in WO') }}</h6>
+
+            </div>
+
+            <!-- table Body -->
+            <div class="card-body" style=" height: 180px; ">
+                <div class='input-group mb-3'>
+                    <label class="input-group-text" for="controlWoSearch">Select</label>
+                    <input class="form-control" type="text" id="controlWoSearch" name="controlWoSearch" placeholder="WO" max_length="6" onchange="movimentsWO(this.value)">
+                </div>
+                <div id='datosOrdenes'></div>
 
 
             </div>
@@ -479,58 +499,98 @@
 
 
                     function whereIsTheOrder(wo){
-
-
                         var    url = '/whereIsTheOrder/' + wo;
                         fetch(url)
                          .then(response => response.json())
-                     .then(data => {
-                        console.log(data)
-                        var plan=data.planpar;
-                        var cut=parseInt(data.cortPar)+parseInt(data.precut)+parseInt(data.tobecut);
-                        var term=parseInt(data.libePar)+parseInt(data.preterm)+parseInt(data.tobeterm);
-                        var assem=parseInt(data.ensaPar)+parseInt(data.preassembly)+parseInt(data.tobeassembly)+parseInt(data.specialWire);
-                        var loom=parseInt(data.loomPar)+parseInt(data.preloom)+parseInt(data.tobeloom);
-                        var test=parseInt(data.testPar)+parseInt(data.fallasCalidad)+parseInt(data.preCalidad);
-                        var pack=parseInt(data.preemba)+parseInt(data.embPar);
-                        var eng = data.eng;
-                        let html =`
-                        <table class="table table-bordered table-hover" id="WhereIsTheOrder" cellspacing="0">
-                            <thead>
-                                <tr>
-                                    <th>{{ __('Part Number') }}</th>
-                                    <th>{{ __('WO') }}</th>
-                                    <th>{{ __('Planning') }}</th>
-                                    <th>{{ __('Cutting') }}</th>
-                                    <th>{{ __('Terminals') }}</th>
-                                    <th>{{ __('Assembly') }}</th>
-                                    <th>{{ __('Looming') }}</th>
-                                    <th>{{ __('Testing') }}</th>
-                                    <th>{{ __('Packing') }}</th>
-                                    <th>{{ __('Enginner') }}</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>${data.pn}</td>
-                                    <td>${data.wo}</td>
-                                    <td>${plan}</td>
-                                    <td>${cut}</td>
-                                    <td>${term}</td>
-                                    <td>${assem}</td>
-                                    <td>${loom}</td>
-                                    <td>${test}</td>
-                                    <td>${pack}</td>
-                                    <td>${eng}</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                         .then(data => {
+                                console.log(data)
+                                var plan=data.planpar;
+                                var cut=parseInt(data.cortPar)+parseInt(data.precut)+parseInt(data.tobecut);
+                                var term=parseInt(data.libePar)+parseInt(data.preterm)+parseInt(data.tobeterm);
+                                var assem=parseInt(data.ensaPar)+parseInt(data.preassembly)+parseInt(data.tobeassembly)+parseInt(data.specialWire);
+                                var loom=parseInt(data.loomPar)+parseInt(data.preloom)+parseInt(data.tobeloom);
+                                var test=parseInt(data.testPar)+parseInt(data.fallasCalidad)+parseInt(data.preCalidad);
+                                var pack=parseInt(data.preemba)+parseInt(data.embPar);
+                                var eng = data.eng;
+                                let html =`
+                                <table class="table table-bordered table-hover" id="WhereIsTheOrder" cellspacing="0">
+                                    <thead>
+                                        <tr>
+                                            <th>{{ __('Part Number') }}</th>
+                                            <th>{{ __('WO') }}</th>
+                                            <th>{{ __('Planning') }}</th>
+                                            <th>{{ __('Cutting') }}</th>
+                                            <th>{{ __('Terminals') }}</th>
+                                            <th>{{ __('Assembly') }}</th>
+                                            <th>{{ __('Looming') }}</th>
+                                            <th>{{ __('Testing') }}</th>
+                                            <th>{{ __('Packing') }}</th>
+                                            <th>{{ __('Enginner') }}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>${data.pn}</td>
+                                            <td>${data.wo}</td>
+                                            <td>${plan}</td>
+                                            <td>${cut}</td>
+                                            <td>${term}</td>
+                                            <td>${assem}</td>
+                                            <td>${loom}</td>
+                                            <td>${test}</td>
+                                            <td>${pack}</td>
+                                            <td>${eng}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                        `;
+                                        document.getElementById('WhereIsTheOrder').innerHTML = html;
+                                    })
+                                    .catch(error => {
+                                        console.error('Error:', error);
+                                    });
+
+
+                    }
+
+                    function movimentsWO(wo){
+                                 var    url = '/verCuantosPasaron/' + wo;
+                        fetch(url)
+                         .then(response => response.json())
+                         .then(data => {
+                                console.log(data)
+                                const contenedor = document.getElementById('datosOrdenes');
+
+                                contenedor.innerHTML = `
+                                    <table class="table table-bordered table-hover" id="WhereIsTheOrder" cellspacing="0">
+                                        <thead>
+                                            <tr>
+                                                <th>{{ __('WO') }}</th>
+                                                <th>{{ __('Date') }}</th>
+                                                <th>{{ __('Qty') }}</th>
+                                                <th>{{ __('Area') }}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody></tbody>
+                                    </table>
                                 `;
-                                document.getElementById('WhereIsTheOrder').innerHTML = html;
-                            })
-                            .catch(error => {
-                                console.error('Error:', error);
-                            });
+
+                                const filas = data.map((orden) => {
+                                    const fila = document.createElement('tr');
+
+                                    fila.insertCell().textContent = orden.wo ?? '—';
+                                    fila.insertCell().textContent = orden.fecha ?? '—';
+                                    fila.insertCell().textContent = orden.qty ?? '—';
+                                    fila.insertCell().textContent = orden.area ?? '—';
+
+                                    return fila;
+                                });
+
+                                contenedor.querySelector('tbody').append(...filas);
+                                    })
+                                    .catch(error => {
+                                        console.error('Error:', error);
+                                    });
 
 
                     }

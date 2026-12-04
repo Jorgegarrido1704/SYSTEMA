@@ -155,6 +155,23 @@ class generalController extends Controller
 
     }
 
+    public function verCuantosPasaron($wo)
+    {
+      
+        $donde = regParTime::selectRaw('
+            DATE(fechaReg) AS fecha,
+            codeBar AS wo,
+            SUM(qtyPar) AS qty,
+            area
+        ')
+        ->where('codeBar', $wo)
+        ->groupByRaw('DATE(fechaReg), codeBar, area')
+        ->orderByDesc('fecha')
+        ->get();
+        return json_encode($donde);  
+
+    }
+
     public function responseCodigo(request $request)
     {
         $cat = session('categoria');
