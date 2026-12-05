@@ -33,7 +33,7 @@
             </div>
 
             <!-- table Body -->
-            <div class="card-body" style=" height: 180px; ">
+            <div class="card-body" style=" max-height: 180px;  overflow-y: scroll">
                 <div class='input-group mb-3'>
                     <label class="input-group-text" for="controlWoSearch">Select</label>
                     <input class="form-control" type="text" id="controlWoSearch" name="controlWoSearch" placeholder="WO" max_length="6" onchange="whereIsTheOrder(this.value)">
@@ -53,12 +53,12 @@
             </div>
 
             <!-- table Body -->
-            <div class="card-body" style=" height: 180px; ">
+            <div class="card-body" style=" max-height: 180px;  overflow-y: scroll">
                 <div class='input-group mb-3'>
                     <label class="input-group-text" for="controlWoSearch">Select</label>
                     <input class="form-control" type="text" id="controlWoSearch" name="controlWoSearch" placeholder="WO" max_length="6" onchange="movimentsWO(this.value)">
                 </div>
-                <div id='datosOrdenes'></div>
+                <div id='datosOrdenes' ></div>
 
 
             </div>
@@ -559,6 +559,8 @@
                          .then(response => response.json())
                          .then(data => {
                                 console.log(data)
+                                document.getElementById('datosOrdenes').innerHTML = '';
+                                document.getElementById('datosOrdenes').style.height = '180px';
                                 const contenedor = document.getElementById('datosOrdenes');
 
                                 contenedor.innerHTML = `
