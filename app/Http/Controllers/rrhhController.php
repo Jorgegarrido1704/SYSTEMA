@@ -1312,7 +1312,7 @@ class rrhhController extends Controller
         $personal = [];
         if ($value == null or $value == '') {
             return redirect()->route('login');
-        } elseif ($value == 'Admin' or $value == 'Paola A') {
+        } elseif ($value == 'Admin' or $value == 'Paola A' or $value == 'Angy B' or $value == 'Jhoana Lop') {
             $personal = personalBergsModel::where('status', 'Activo')->get();
         } else {
             $lider = personalBergsModel::select('employeeName')->where('user', '=', $value)->first();
