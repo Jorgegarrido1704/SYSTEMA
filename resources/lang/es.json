@@ -383,7 +383,19 @@
     "Reactive and Finish Orders":"Reactivar y finalizar ordenes",
     "Finish Work Order":"Finalizar orden",
     "Reactivate Work Order":"Reactivar orden",
-    "Moviments in WO": "Movimientos en la orden de trabajo"
+    "Moviments in WO": "Movimientos en la orden de trabajo",
+    "Safety": "Seguridad",
+    "Accidents": "Accidentes",
+    "Findings": "Hallazgos",
+    "Goals": "Metas",
+    "Goal": "Meta",
+    "Over Time": "Horas extras",
+    "Scrap": "Desperdicio",
+    "Cost": "Costo",
+    "Deliver on Time": "Entregar a tiempo",
+    "Plan Adherence": "Adherencia al plan",
+    "Cutting Plan Adherence": "Adherencia al plan de corte"
+
 
 
 }

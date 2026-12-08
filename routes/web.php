@@ -31,6 +31,7 @@ use App\Http\Controllers\SaludController;
 use App\Http\Controllers\TrabajoController;
 use App\Http\Controllers\TrabajoPasoController;
 use App\Http\Controllers\VSM_and_simulation;
+use App\Http\Controllers\sqcdController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -103,6 +104,11 @@ Route::controller(pruebasElectricasController::class)->group(function () {
     Route::get('/calendarizacion_pruebas_electricas', [pruebasElectricasController::class, 'calendarizacion_pruebas_electricas'])->name('calendarizacion_pruebas_electricas');
     Route::get('/cargar_seis_meses', 'cargar_seis_meses')->name('pruebas.cargar_seis_meses');
     Route::POST('/guardarTrabajoRealizados', 'guardarTrabajoRealizados')->name('guardarTrabajoRealizados');
+});
+
+Route::controller(sqcdController::class)->group(function () {
+    Route::get('/sqcd/index', 'index_sqcd')->name('sqcd.index');
+
 });
 
 Route::controller(PpapIngController::class)->group(function () {
