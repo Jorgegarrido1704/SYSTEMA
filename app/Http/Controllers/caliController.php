@@ -44,7 +44,7 @@ class caliController extends generalController
             }
 
             $personal = personalBergsModel::select('user', 'employeeName')->where('status', 'Activo')->whereNotNull('user')->orderBy('user', 'ASC')->get();
-            $employee = personalBergsModel::select('employeeNumber', 'employeeName')->where('status', 'Activo')->where('typeWorker', 'Directo')->orderBy('employeeName', 'ASC')->get();
+            $employee = personalBergsModel::select('employeeNumber', 'employeeName')->where('status', 'Activo')->orderBy('employeeName', 'ASC')->get();
             $fallas = fallasCalidadModel::where('status', '=', 'Open')->orderBy('id', 'DESC')->get();
             foreach ($fallas as $cal) {
                 $reg = Wo::where('wo', $cal->wo)->first();
@@ -52,10 +52,9 @@ class caliController extends generalController
             }
 
             return view('cali', ['cat' => $cat, 'value' => $value, 'calidad' => $calidad, 'preorder' => $preorder,
-             'personal' => $personal, 'employee' => $employee, 'fallas' => $fallas]);
+                'personal' => $personal, 'employee' => $employee, 'fallas' => $fallas]);
         }
     }
-
 
     public function baja(Request $request)
     {
@@ -97,10 +96,10 @@ class caliController extends generalController
         }
     }
 
+    public function wo_search_progress($wo)
+    {
+        $busquieda = regParTime::select('area', 'qtyPar', 'fechaReg')->where('codeBar', $wo)->orderBy('id', 'DESC')->get();
 
-
-    public function wo_search_progress($wo){
-        $busquieda= regParTime::select('area','qtyPar','fechaReg')->where('codeBar', $wo)->orderBy('id', 'DESC')->get();
         return json_encode($busquieda);
     }
 
