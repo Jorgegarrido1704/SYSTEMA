@@ -111,7 +111,7 @@ Route::controller(sqcdController::class)->group(function () {
 
 });
 
-Route::controller(ScheduleController::class)->group(funtion(){
+Route::controller(ScheduleController::class)->group(function(){
     Route::get('/scheduler/corte','schedule_corte')->name('schedule_corte');
 });
 

@@ -15,4 +15,5 @@ class ScheduleWeekKpi extends ScheduleViewModel
         'completion_pct' => 'float', 'schedule_attainment' => 'float',
         'hours_required' => 'float', 'hours_earned' => 'float',
     ];
+    
 }
