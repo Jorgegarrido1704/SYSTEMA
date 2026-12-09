@@ -8,15 +8,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class ScheduleHeader extends Model
 {
     protected $connection = 'schedule_corte';
-
     protected $table = 'schedule_header';
-
     protected $primaryKey = 'schedule_id';
-
     public $timestamps = false;
-
     protected $guarded = [];
-
     protected $casts = ['week_start' => 'date', 'loaded_at' => 'datetime'];
 
     public function lines(): HasMany
