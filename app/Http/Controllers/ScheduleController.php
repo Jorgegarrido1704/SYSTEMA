@@ -13,6 +13,11 @@ class ScheduleController extends Controller
 {
     public function schedule_corte(Request $request)
     {
+        $value = session('user');
+        $cat = session('categoria');
+        if ($value == null) {
+            return redirect()->route('login');
+        }
         $headers = ScheduleHeader::orderByDesc('week_start')->orderBy('shift')->orderBy('line')->get();
         $header = $request->filled('schedule')
             ? $headers->firstWhere('schedule_id', (int) $request->schedule)
@@ -29,6 +34,6 @@ class ScheduleController extends Controller
             $models = ScheduleModelWeek::where($key)->orderByDesc('plan_qty')->get();
         }
 
-        return view('scheduler.corte', compact('headers', 'header', 'days', 'week', 'models'));
+        return view('scheduler.corte', compact('headers', 'header', 'days', 'week', 'models', 'value', 'cat'));
     }
 }
