@@ -2184,16 +2184,16 @@ class juntasController extends Controller
         $ausentismos = DB::connection('rrhh')
             ->table('rotacion')
             ->selectRaw('
-        SUM(COALESCE(assistencia, 0) +
-            COALESCE(vacaciones, 0) +
-            COALESCE(incapacidad, 0) +
-            COALESCE(permisos_gose, 0) +
-            COALESCE(permisos_sin_gose, 0) +
-            COALESCE(retardos, 0) +
-            COALESCE(suspension, 0) +
-            COALESCE(tsp, 0)) as total_asistencia,
-        SUM(COALESCE(faltas, 0)) as total_faltas
-        ')
+                SUM(COALESCE(assistencia, 0) +
+                    COALESCE(vacaciones, 0) +
+                    COALESCE(incapacidad, 0) +
+                    COALESCE(permisos_gose, 0) +
+                    COALESCE(permisos_sin_gose, 0) +
+                    COALESCE(retardos, 0) +
+                    COALESCE(suspension, 0) +
+                    COALESCE(tsp, 0)) as total_asistencia,
+                SUM(COALESCE(faltas, 0)) as total_faltas
+                ')
             ->whereMonth('fecha_rotacion', Carbon::now()->month)
             ->whereYear('fecha_rotacion', Carbon::now()->year)
             ->first(); // Usamos first() para obtener un solo objeto directamente
