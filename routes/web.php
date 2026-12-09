@@ -111,6 +111,10 @@ Route::controller(sqcdController::class)->group(function () {
 
 });
 
+Route::controller(ScheduleController::class)->group(funtion(){
+    Route::get('/scheduler/corte','schedule_corte')->name('schedule_corte');
+})
+
 Route::controller(PpapIngController::class)->group(function () {
     Route::get('/ing', PpapIngController::class);
     Route::get('/autorizar', [PpapIngController::class, 'store'])->name('autorizar');

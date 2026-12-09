@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class ScheduleLine extends Model
+{
+    protected $connection = 'schedule_corte';
+
+    protected $table = 'schedule_line';
+
+    protected $primaryKey = 'line_id';
+
+    public $timestamps = false;
+
+    protected $guarded = [];
+
+    protected $casts = ['sales_price' => 'float', 'adjusted_rate' => 'float'];
+
+    public function header(): BelongsTo
+    {
+        return $this->belongsTo(ScheduleHeader::class, 'schedule_id', 'schedule_id');
+    }
+
+    public function daily(): HasMany
+    {
+        return $this->hasMany(ScheduleDaily::class, 'line_id', 'line_id');
+    }
+}
