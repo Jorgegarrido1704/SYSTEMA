@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models;
+namespace App\Models\schedule_corte;
 
 use Illuminate\Database\Eloquent\Model;
 

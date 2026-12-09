@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models;
+namespace App\Models\schedule_corte;
 
 class ScheduleWeekKpi extends ScheduleViewModel
 {
@@ -15,5 +15,4 @@ class ScheduleWeekKpi extends ScheduleViewModel
         'completion_pct' => 'float', 'schedule_attainment' => 'float',
         'hours_required' => 'float', 'hours_earned' => 'float',
     ];
-    
 }

@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ScheduleDayKpi;
-use App\Models\ScheduleHeader;
-use App\Models\ScheduleModelWeek;
-use App\Models\ScheduleWeekKpi;
+use App\Models\schedule_corte\ScheduleDayKpi;
+use App\Models\schedule_corte\ScheduleHeader;
+use App\Models\schedule_corte\ScheduleModelWeek;
+use App\Models\schedule_corte\ScheduleWeekKpi;
 use Illuminate\Http\Request;
 
 // Ruta: Route::get('/schedule', [ScheduleController::class, 'index'])->name('schedule.index');
