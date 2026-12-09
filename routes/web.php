@@ -26,6 +26,7 @@ use App\Http\Controllers\PoController;
 use App\Http\Controllers\PpapIngController;
 use App\Http\Controllers\pruebasElectricasController;
 use App\Http\Controllers\RegistroController;
+use App\Http\
 use App\Http\Controllers\rrhhController;
 use App\Http\Controllers\SaludController;
 use App\Http\Controllers\TrabajoController;
