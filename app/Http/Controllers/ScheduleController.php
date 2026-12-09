@@ -54,7 +54,7 @@ class ScheduleController extends Controller
             $dates = collect(range(0, 5))->map(fn ($i) => $header->week_start->copy()->addDays($i));
         }
 
-        return view('schedule.corte', compact('headers', 'header', 'days', 'week', 'day', 'selected', 'lines', 'dates', 'value', 'cat'));
+        return view('scheduler.corte', compact('headers', 'header', 'days', 'week', 'day', 'selected', 'lines', 'dates', 'value', 'cat'));
 
     }
 }
