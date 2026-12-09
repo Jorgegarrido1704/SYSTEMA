@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ScheduleHeader extends Model
 {
-    protected $connection = 'schedule_corte';
+    protected $connection = 'schedule_ensamble';
 
     protected $table = 'schedule_header';
 

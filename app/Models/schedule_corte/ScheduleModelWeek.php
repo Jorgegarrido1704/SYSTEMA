@@ -4,7 +4,7 @@ namespace App\Models\schedule_corte;
 
 class ScheduleModelWeek extends ScheduleViewModel
 {
-    protected $connection = 'schedule_corte';
+    protected $connection = 'schedule_ensamble';
 
     protected $table = 'vw_model_week';
 

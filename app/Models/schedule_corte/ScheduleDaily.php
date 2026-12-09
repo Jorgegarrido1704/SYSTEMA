@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** PK compuesta (line_id, work_date): úsalo para insertar y leer; para actualizar usa where()->update(). */
 class ScheduleDaily extends Model
 {
-    protected $connection = 'schedule_corte';
+    protected $connection = 'schedule_ensamble';
 
     protected $table = 'schedule_daily';
 
