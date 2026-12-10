@@ -1062,7 +1062,7 @@ class PpapIngController extends Controller
             $totalProcesadas = 0;
 
             DB::beginTransaction();
-            DB::table('datos')->truncate();
+            DB::table('datos')->delete();
 
             foreach ($rows as $row) {
                 $pn = isset($row[0]) ? trim((string) $row[0]) : '';
