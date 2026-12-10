@@ -26,13 +26,13 @@ use App\Http\Controllers\PoController;
 use App\Http\Controllers\PpapIngController;
 use App\Http\Controllers\pruebasElectricasController;
 use App\Http\Controllers\RegistroController;
-use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\rrhhController;
 use App\Http\Controllers\SaludController;
+use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\sqcdController;
 use App\Http\Controllers\TrabajoController;
 use App\Http\Controllers\TrabajoPasoController;
 use App\Http\Controllers\VSM_and_simulation;
-use App\Http\Controllers\sqcdController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -112,8 +112,9 @@ Route::controller(sqcdController::class)->group(function () {
 
 });
 
-Route::controller(ScheduleController::class)->group(function(){
-    Route::get('/scheduler/corte','schedule_corte')->name('schedule_corte');
+Route::controller(ScheduleController::class)->group(function () {
+    Route::get('/scheduler/corte', 'schedule_corte')->name('schedule_corte');
+    Route::get('/scheduler/ensamble', 'schedule_ensamble')->name('schedule_ensamble');
 });
 
 Route::controller(PpapIngController::class)->group(function () {
