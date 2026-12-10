@@ -122,16 +122,19 @@
                         @endif
                     </ul>
                 </li>
-                @if($value=='Admin' or $value == 'Hector S' or $cat=='inge')
+
                  <li class="submenu" id="submenu"><a style="color:white;" href="{{ route('vsm_schedule') }}"
-                    onmouseover=showSchedule();>{{ __('Value Stream Mapping') }}</a>
+                    onmouseover=showSchedule();>{{ __('Schedule') }}</a>
                     <ul class="submenu" id="schedule" style="display:none;">
                         <li class="submenu" id="submenu"><a style="color:white;" href="{{ route('timeLine') }}">{{ __('Time Study') }}</a></li>
                          <li class="submenu" id="submenu"><a style="color:white;" href="{{ route('index_schedule') }}">{{ __('Schedule') }}</a></li>
                          <li class="submenu" id="submenu"><a style="color:white;" href="{{ route('simulacion_index') }}">{{ __('Simulation') }}</a></li>
+                         <li class="submenu" id="submenu"><a style="color:white;" href="{{ route('schedule_corte') }}">{{ __('Schedule Cutting') }}</a></li>
+                         <li class="submenu" id="submenu"><a style="color:white;" href="{{ route('schedule_ensamble') }}">{{ __('Schedule Assembly') }}</a></li>
+
                     </ul>
                 </li>
-                @endif
+
 
                  <li class="submenu" id="submenu"><a style="color:white;" href="{{ route('herramentales.index') }}"
                     onmouseover=showHerramentales();>{{ __('Toolings') }}</a>
@@ -180,6 +183,7 @@
                 <li class="submenu" id="engsub"><a style="color:white;" href="{{ route('auditorias.cvts_orders') }}">{{ __('CVTS Orders Audit') }}</a></li>
                  @endif
                  <li class="submenu" id="engsub"><a style="color:white;" href="{{ route('sqcd.index') }}">{{ __('SQCD') }}</a></li>
+
             </ul>
         </li>
 
