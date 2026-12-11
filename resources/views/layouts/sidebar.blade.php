@@ -124,10 +124,10 @@
                 </li>
 
                  <li class="submenu" id="submenu"><a style="color:white;" href="{{ route('vsm_schedule') }}"
-                    onmouseover=showSchedule();>{{ __('Time Study') }}</a>
+                    onmouseover=showSchedule();>{{ __('FUTURE STATE MAP') }}</a>
                     <ul class="submenu" id="schedule" style="display:none;">
                         <li class="submenu" id="submenu"><a style="color:white;" href="{{ route('timeLine') }}">{{ __('Time Study') }}</a></li>
-                         <li class="submenu" id="submenu"><a style="color:white;" href="{{ route('index_schedule') }}">{{ __('Schedule') }}</a></li>
+                         <li class="submenu" id="submenu"><a style="color:white;" href="{{ route('index_schedule') }}">{{ __('Plan in CVTS') }}</a></li>
                          <li class="submenu" id="submenu"><a style="color:white;" href="{{ route('simulacion_index') }}">{{ __('Simulation') }}</a></li>
                          <li class="submenu" id="submenu"><a style="color:white;" href="{{ route('schedule_corte') }}">{{ __('Schedule Cutting') }}</a></li>
                          <li class="submenu" id="submenu"><a style="color:white;" href="{{ route('schedule_ensamble') }}">{{ __('Schedule Assembly') }}</a></li>
