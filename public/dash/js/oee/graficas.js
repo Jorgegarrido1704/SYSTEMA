@@ -14,12 +14,12 @@ function cortes() {
     try {
         let fecha = document.getElementById("fecha").value;
         let url_cortes = "/eoo/appJointtiemposCompletos?fecha=" + fecha;
-        console.log(fecha);
 
         fetch(url_cortes)
             .then((response) => response.json())
             .then((data) => {
                   console.log("Datos recibidos de todas las máquinas:", data);
+                  alert("Datos recibidos de todas las máquinas: " + JSON.stringify(data));
                 //   document.getElementById('cortes').value = data.totalCortes;
                 document.getElementById("oee").innerHTML = data.oee;
 
@@ -158,16 +158,19 @@ function cortes() {
                     });
 
                     let ctx1 = canvasRendimiento.getContext("2d");
+                    let productividad = data.productividad;
+                    let cortesPlaneados = data.cortesPlaneados;
+                    let porcentajeProductividad = ((productividad / cortesPlaneados)*100).toFixed(2);
 
                     new Chart(ctx1, {
                         type: "doughnut",
                         data: {
                             labels: [
                                 "Rendimiento: " +
-                                    data.productividad.toFixed(2) +
+                                    porcentajeProductividad +
                                     "%",
                                 "Pérdidas: " +
-                                    (100 - data.productividad).toFixed(2) +
+                                    (100 - porcentajeProductividad).toFixed(2) +
                                     "%",
                             ],
                             datasets: [
