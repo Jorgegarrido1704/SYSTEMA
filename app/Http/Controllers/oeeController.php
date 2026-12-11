@@ -20,16 +20,20 @@ class oeeController extends Controller
         }
         $fechaDelDia = Carbon::now()->format('Y-m-d');
         $planes = ScheduleDaily::dataPerDate($fechaDelDia)
-            ->get(['model_number', 'plan_qty']);
+            ->with('line:line_id,model_number')   // ajusta a las columnas reales
+            ->get();
 
-        $cortesPorPn = listasDeCorte::whereIn('pn', $planes->pluck('model_number')->filter()->unique()->values())
+        $pns = $planes->pluck('line.model_number')->filter()->unique()->values();
+
+        $cortesPorPn = listasDeCorte::whereIn('pn', $pns)
             ->selectRaw('pn, COUNT(*) as total')
             ->groupBy('pn')
             ->pluck('total', 'pn');
 
         $cortesEnElPlan = $planes->sum(
-            fn ($p) => ($cortesPorPn[$p->model_number] ?? 0) * $p->plan_qty
+            fn ($p) => ($cortesPorPn[$p->line?->model_number] ?? 0) * $p->plan_qty
         );
+
         dd($cortesEnElPlan);
 
         return view('oee.index', ['value' => $value, 'cat' => $cat]);
