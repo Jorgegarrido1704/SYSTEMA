@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!fecha.value) {
         fecha.value = new Date().toISOString().substring(0, 10);
     }
-    alert(fecha);
+    alert(fecha.value);
     cargarGraficas();
 });
 
