@@ -25,6 +25,15 @@ class oeeController extends Controller
     public function appJointtiemposCompletos(Request $request)
     {
         try {
+            // ... todo tu código actual ...
+        } catch (\Throwable $e) {
+            return response()->json([
+                'error' => $e->getMessage(),
+                'archivo' => basename($e->getFile()),
+                'linea' => $e->getLine(),
+            ], 500);
+        }
+        try {
             $fechaDelDia = $request->input('fecha') ?? Carbon::now()->format('Y-m-d');
             $maquina = $request->input('maquina') ?? '';
             $inicio = $fechaDelDia.' 07:30:00';
