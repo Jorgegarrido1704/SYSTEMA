@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\schedule_ensamble\ScheduleDaily;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -30,7 +31,7 @@ class oeeController extends Controller
         $query = DB::connection('toi')->table('lecturas');
         $query2 = DB::connection('toi')->table('cutting_machine_stops');
         $query3 = DB::connection('toi')->table('calidad_corte_oee');
-        $totalMaquinas = 5;
+        $totalMaquinas = 6; // Valor predeterminado si no se filtra por máquina
         if ($maquina != '') {
             $totalMaquinas = 1;
             $query->where('maquina', $maquina);
@@ -39,7 +40,7 @@ class oeeController extends Controller
         }
 
         $coleccionGeneral = $query
-            ->whereBetween('fecha', [$fechaDelDia.' 07:30:00', $fechaDelDia.' 15:30:00'])
+            ->whereBetween('fecha', [$fechaDelDia.' 07:30:00', $fechaDelDia.' 19:30:00'])
             ->orderBy('maquina', 'ASC')
             ->orderBy('fecha', 'ASC')
             ->orderBy('id', 'ASC')
@@ -57,7 +58,8 @@ class oeeController extends Controller
 
         foreach ($coleccionGeneral as $nombreMaquina => $lecturas) {
 
-            $horasBase = ['07:30:00', '08:30:00', '09:30:00', '10:30:00', '11:30:00', '12:30:00', '13:30:00', '14:30:00'];
+            $horasBase = ['07:30:00', '08:30:00', '09:30:00', '10:30:00', '11:30:00', '12:30:00', '13:30:00',
+                '14:30:00', '15:30:00', '16:30:00', '17:30:00', '18:30:00'];
             $run = array_fill_keys($horasBase, 0);
             $stop = array_fill_keys($horasBase, 0);
 
@@ -70,7 +72,7 @@ class oeeController extends Controller
             foreach ($lecturas as $row) {
                 $estatus = $row->estado;
                 $fechaActual = strtotime($row->fecha);
-                $horaFormateada = Carbon::parse($row->fecha)->format('H:i:s');
+                $horaFormateada = Carbon::parse($row->fecha)->format('H');
 
                 if ($lastTiempo === null) {
                     $lastTiempo = $fechaActual;
@@ -130,20 +132,33 @@ class oeeController extends Controller
             'tiempo_total_funcionando' => round($runnigGrantotal, 2),
         ];
         $cortes = $query
-            ->where('estado', 'RUN')
+            ->where('estado', 'Corte')
             ->whereBetween('fecha', [$fechaDelDia.' 07:30:00', $fechaDelDia.' 19:30:00'])
             ->orderBy('fecha', 'ASC')
             ->orderBy('id', 'ASC')
             ->count();
+        $cortesEnElPlan = 0;
+        // Cortes totales planeados
+        $planes = ScheduleDaily::dataPerDate($fechaDelDia)
+            ->with('line')
+            ->withCount('cortes')   // crea $plan->cortes_count
+            ->get();
 
-        $totalCortes = $cortes > 0 ? round($cortes / 2) : 1;
-        $tiempoCorriendo = $totalCortes > 0 ? round(($totalCortes * 6.48) / 60, 2) : 0;
-        $productividad = round($tiempoCorriendo / ((450 * $totalMaquinas) - $registrosparos) * 100, 2);
+        $cortesEnElPlan = $planes->sum(fn ($p) => $p->cortes_count * $p->plan_qty);
+
         $resultadoPorMaquina['registrosparos'] = ['tiempo_total_detenido' => round($registrosparos, 2)];
-        $disponibilidad = round((((450 * $totalMaquinas) - $registrosparos) / (450 * $totalMaquinas)) * 100, 2);
-        $totalCortes = $totalCortes > 0 ? $totalCortes : 1; //
-        $porcentajeCalidad = round((($totalCortes - $totalFallasCalidad) / $totalCortes) * 100, 2);
 
+        $totalCortes = $totalCortes > 0 ? $totalCortes : 1; //
+        // Productivity this is with times
+        // $productividad = round($tiempoDisponible / ((450 * $totalMaquinas) - $registrosparos) * 100, 2);
+        // Productivity
+        $productividad = round(($totalCortes / $cortesEnElPlan) * 100, 2);
+
+        // Quality
+        $porcentajeCalidad = round((($totalCortes - $totalFallasCalidad) / $totalCortes) * 100, 2);
+        // Disponibility
+        $disponibilidad = round((((450 * $totalMaquinas) - $registrosparos) / (450 * $totalMaquinas)) * 100, 2);
+        // OEE Calculation
         $oee = (($porcentajeCalidad / 100) * ($disponibilidad / 100) * ($productividad / 100));
         $oee = round($oee * 100, 2);
 
