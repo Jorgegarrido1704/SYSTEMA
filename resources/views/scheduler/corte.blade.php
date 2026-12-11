@@ -29,7 +29,7 @@
 
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
   <div>
-    <h1 class="h3 mb-1">Cumplimiento del plan</h1>
+    <h1 class="h3 mb-1">Cumplimiento del plan Ensamble</h1>
     @if ($header)
       <p class="text-secondary mb-0">
         Supervisor: {{ $header->supervisor ?: '–' }}.
