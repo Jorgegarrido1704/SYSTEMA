@@ -25,54 +25,61 @@ class oeeController extends Controller
     {
         $fechaDelDia = $request->input('fecha') ?? Carbon::now()->format('Y-m-d');
         $maquina = $request->input('maquina') ?? '';
+        $inicio = $fechaDelDia.' 07:30:00';
+        $fin = $fechaDelDia.' 19:30:00';
+        $inicioTs = strtotime($inicio);
+
         $runnigGrantotal = 0;
         $stopGrantotal = 0;
-        $totalCortes = 0;
-        $query = DB::connection('toi')->table('lecturas');
-        $query2 = DB::connection('toi')->table('cutting_machine_stops');
-        $query3 = DB::connection('toi')->table('calidad_corte_oee');
-        $totalMaquinas = 6; // Valor predeterminado si no se filtra por máquina
-        if ($maquina != '') {
-            $totalMaquinas = 1;
-            $query->where('maquina', $maquina);
-            $query2->where('maquina', $maquina);
-            $query3->where('maquina', $maquina);
+        $totalMaquinas = $maquina !== '' ? 1 : 6;
+
+        $horasBase = ['07:30:00', '08:30:00', '09:30:00', '10:30:00', '11:30:00', '12:30:00',
+            '13:30:00', '14:30:00', '15:30:00', '16:30:00', '17:30:00', '18:30:00'];
+
+        // Builders base (se clonan para no arrastrar condiciones)
+        $queryLecturas = DB::connection('toi')->table('lecturas')
+            ->whereBetween('fecha', [$inicio, $fin]);
+        $queryParos = DB::connection('toi')->table('cutting_machine_stops')
+            ->where('fecha', $fechaDelDia);
+        $queryCalidad = DB::connection('toi')->table('calidad_corte_oee')
+            ->where('fecha', $fechaDelDia);
+
+        if ($maquina !== '') {
+            $queryLecturas->where('maquina', $maquina);
+            $queryParos->where('maquina', $maquina);
+            $queryCalidad->where('maquina', $maquina);
         }
 
-        $coleccionGeneral = $query
-            ->whereBetween('fecha', [$fechaDelDia.' 07:30:00', $fechaDelDia.' 19:30:00'])
+        // Lecturas agrupadas por máquina
+        $coleccionGeneral = (clone $queryLecturas)
             ->orderBy('maquina', 'ASC')
             ->orderBy('fecha', 'ASC')
             ->orderBy('id', 'ASC')
             ->get()
             ->groupBy('maquina');
+
+        // Paros de corte y fallas de calidad
+        $registrosparos = (float) ((clone $queryParos)->sum('time_min') ?? 0);
+        $totalFallasCalidad = (float) ((clone $queryCalidad)->sum('qty_errores') ?? 0);
+
+        // Total de cortes reales
+        $totalCortes = (clone $queryLecturas)->where('estado', 'Corte')->count();
+
+        // Tiempos por máquina
         $resultadoPorMaquina = [];
-        // registro de paros de corte
-
-        $registrosdeParospordia = $query2->selectRaw('sum(time_min) as paros')->where('fecha', $fechaDelDia)->get();
-        $registrosparos = $registrosdeParospordia[0]->paros != null ? $registrosdeParospordia[0]->paros : 0;
-
-        // registro fallas calidad
-        $fallasCalidad = $query3->selectRaw('sum(qty_errores) as paros')->where('fecha', $fechaDelDia)->get();
-        $totalFallasCalidad = $fallasCalidad[0]->paros != null ? $fallasCalidad[0]->paros : 0;
 
         foreach ($coleccionGeneral as $nombreMaquina => $lecturas) {
-
-            $horasBase = ['07:30:00', '08:30:00', '09:30:00', '10:30:00', '11:30:00', '12:30:00', '13:30:00',
-                '14:30:00', '15:30:00', '16:30:00', '17:30:00', '18:30:00'];
             $run = array_fill_keys($horasBase, 0);
             $stop = array_fill_keys($horasBase, 0);
 
             $parosTotales = 0;
             $runningTotal = 0;
-
             $lastTiempo = null;
             $lasStatus = null;
 
             foreach ($lecturas as $row) {
                 $estatus = $row->estado;
                 $fechaActual = strtotime($row->fecha);
-                $horaFormateada = Carbon::parse($row->fecha)->format('H');
 
                 if ($lastTiempo === null) {
                     $lastTiempo = $fechaActual;
@@ -91,78 +98,69 @@ class oeeController extends Controller
                     $runningTotal += $diffTimeMinutes;
                     $runnigGrantotal += $diffTimeMinutes;
 
-                    // Determinar el bloque sutilmente usando rangos de tiempo
-                    foreach ($horasBase as $horaInicio) {
-                        $limiteInicio = Carbon::parse($horaInicio)->subSecond()->format('H:i:s'); // ej. 07:29:59
-                        $limiteFin = Carbon::parse($horaInicio)->addHour()->format('H:i:s');     // ej. 08:30:00
+                    // Bloque horario según minutos transcurridos desde las 07:30
+                    $minutosDesdeInicio = (int) floor(($fechaActual - $inicioTs) / 60);
+                    $indice = intdiv(max(0, $minutosDesdeInicio), 60);
+                    $claveHora = $horasBase[$indice] ?? null;
 
-                        // Ajuste para el último bloque
-                        if ($horaInicio === '14:30:00') {
-                            $limiteFin = '15:30:01';
-                        }
-
-                        if ($horaFormateada > $limiteInicio && $horaFormateada <= $limiteFin) {
-                            $run[$horaInicio] += $diffTimeMinutes;
-                            break;
-                        }
+                    if ($claveHora !== null) {
+                        $run[$claveHora] += $diffTimeMinutes;
                     }
-                }
-
-                // Calcular el complemento para STOP por cada hora recorriendo el bloque
-                foreach ($horasBase as $horaInicio) {
-                    $stop[$horaInicio] = max(0, 60 - $run[$horaInicio]);
                 }
 
                 $lastTiempo = $fechaActual;
                 $lasStatus = $estatus;
             }
 
-            // Guardamos los datos procesados de esta máquina
+            // Complemento de STOP por hora (una sola vez por máquina)
+            foreach ($horasBase as $h) {
+                $stop[$h] = max(0, 60 - $run[$h]);
+            }
+
             $resultadoPorMaquina[$nombreMaquina] = [
                 'tiempo_funcionando_total' => round($runningTotal, 2),
                 'tiempo_detenido_total' => round($parosTotales, 2),
-
                 'desglose_por_hora' => [
                     'funcionando' => $run,
                     'detenido' => $stop,
                 ],
             ];
         }
+
         $resultadoPorMaquina['total'] = [
             'tiempo_total_funcionando' => round($runnigGrantotal, 2),
         ];
-        $cortes = $query
-            ->where('estado', 'Corte')
-            ->whereBetween('fecha', [$fechaDelDia.' 07:30:00', $fechaDelDia.' 19:30:00'])
-            ->orderBy('fecha', 'ASC')
-            ->orderBy('id', 'ASC')
-            ->count();
-        $cortesEnElPlan = 0;
-        // Cortes totales planeados
-        $planes = ScheduleDaily::dataPerDate($fechaDelDia)
-            ->with('line')
-            ->withCount('cortes')   // crea $plan->cortes_count
-            ->get();
+        $resultadoPorMaquina['registrosparos'] = [
+            'tiempo_total_detenido' => round($registrosparos, 2),
+        ];
 
-        $cortesEnElPlan = $planes->sum(fn ($p) => $p->cortes_count * $p->plan_qty);
+        // Cortes planeados
+        $cortesEnElPlan = ScheduleDaily::dataPerDate($fechaDelDia)
+            ->withCount('cortes')
+            ->get()
+            ->sum(fn ($p) => $p->cortes_count * $p->plan_qty);
 
-        $resultadoPorMaquina['registrosparos'] = ['tiempo_total_detenido' => round($registrosparos, 2)];
+        // Productividad
+        $productividad = $cortesEnElPlan > 0
+            ? round(($totalCortes / $cortesEnElPlan) * 100, 2)
+            : 0;
 
-        $totalCortes = $totalCortes > 0 ? $totalCortes : 1; //
-        // Productivity this is with times
-        // $productividad = round($tiempoDisponible / ((450 * $totalMaquinas) - $registrosparos) * 100, 2);
-        // Productivity
-        $productividad = round(($totalCortes / $cortesEnElPlan) * 100, 2);
+        // Calidad
+        $porcentajeCalidad = $totalCortes > 0
+            ? round((($totalCortes - $totalFallasCalidad) / $totalCortes) * 100, 2)
+            : 0;
 
-        // Quality
-        $porcentajeCalidad = round((($totalCortes - $totalFallasCalidad) / $totalCortes) * 100, 2);
-        // Disponibility
-        $disponibilidad = round((((450 * $totalMaquinas) - $registrosparos) / (450 * $totalMaquinas)) * 100, 2);
-        // OEE Calculation
-        $oee = (($porcentajeCalidad / 100) * ($disponibilidad / 100) * ($productividad / 100));
-        $oee = round($oee * 100, 2);
+        // Disponibilidad
+        $minutosPlaneados = 450 * $totalMaquinas;
+        $disponibilidad = round((($minutosPlaneados - $registrosparos) / $minutosPlaneados) * 100, 2);
 
-        $datos = [
+        // OEE
+        $oee = round(
+            ($porcentajeCalidad / 100) * ($disponibilidad / 100) * ($productividad / 100) * 100,
+            2
+        );
+
+        return response()->json([
             'resultadoPorMaquina' => $resultadoPorMaquina,
             'disponibilidad' => $disponibilidad,
             'productividad' => $productividad,
@@ -170,9 +168,7 @@ class oeeController extends Controller
             'porcentajeCalidad' => $porcentajeCalidad,
             'totalCortes' => $totalCortes,
             'totalFallasCalidad' => $totalFallasCalidad,
-        ];
-
-        return response()->json($datos);
+        ]);
     }
 
     public function appJointtiemposCalidad(Request $request)
