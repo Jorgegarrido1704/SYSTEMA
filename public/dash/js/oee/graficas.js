@@ -11,12 +11,12 @@ function cortes() {
     try {
         let fecha = document.getElementById("fecha").value;
         let url_cortes = "/eoo/appJointtiemposCompletos?fecha=" + fecha;
-        console.log(fecha); 
+        console.log(fecha);
 
         fetch(url_cortes)
             .then((response) => response.json())
             .then((data) => {
-                //  console.log("Datos recibidos de todas las máquinas:", data);
+                  console.log("Datos recibidos de todas las máquinas:", data);
                 //   document.getElementById('cortes').value = data.totalCortes;
                 document.getElementById("oee").innerHTML = data.oee;
 
