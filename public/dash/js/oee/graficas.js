@@ -8,6 +8,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     cargarGraficas();
 });
+
+alert("hola");
 function cortes() {
     try {
         let fecha = document.getElementById("fecha").value;
@@ -21,9 +23,7 @@ function cortes() {
                 //   document.getElementById('cortes').value = data.totalCortes;
                 document.getElementById("oee").innerHTML = data.oee;
 
-                const graficaOee = document.getElementById(
-                    "graficaDisponibilidad",
-                );
+                const graficaOee = document.getElementById("graficaDisponibilidad");
                 const graficaRendimiento =
                     document.getElementById("graficaRendimiento");
                 const graficaCalidad =
