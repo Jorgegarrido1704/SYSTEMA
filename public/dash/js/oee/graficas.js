@@ -6,25 +6,8 @@ document.addEventListener("DOMContentLoaded", function () {
         fecha.value = new Date().toISOString().substring(0, 10);
     }
     console.log("archivo cargado dentro");
-    registro_paros();
+    cargarGraficas();
 });
-
-function registro_paros(){
-    console.log("archivo cargado");
-     let fecha = document.getElementById("fecha").value;
-        let url_cortes = "/eoo/appJointtiemposCompletos?fecha=" + fecha;
-        console.log(fecha);
-
-        fetch(url_cortes)
-            .then((response) => response.json())
-            .then((data) => {
-                  console.log("Datos recibidos de todas las máquinas:", data);
-                  })
-            .catch((error) => {
-                console.error("Error al obtener los cortes:", error);
-            });
-
-}
 
 
 function cortes() {

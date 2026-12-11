@@ -2,7 +2,7 @@
  @extends('layouts.main')
 
 @section('contenido')
-<!-- <script src="{{ asset('dash/js/oee/graficas.js') }}" ></script> -->
+ <script src="{{ asset('dash/js/oee/graficas.js') }}" ></script>
 
 
 <div class="d-sm-flex align-items-center justify-content-between mb-4"> </div>
@@ -106,24 +106,5 @@
         </div>
 </div>
 
-<script>
-    function registro_paros(){
-    console.log("archivo cargado");
-     let fecha = document.getElementById("fecha").value;
-        let url_cortes = "/eoo/appJointtiemposCompletos?fecha=" + fecha;
-        console.log(fecha);
-
-        fetch(url_cortes)
-            .then((response) => response.json())
-            .then((data) => {
-                  console.log("Datos recibidos de todas las máquinas:", data);
-                  })
-            .catch((error) => {
-                console.error("Error al obtener los cortes:", error);
-            });
-
-}
-registro_paros();
-</script>
 
 @endsection
