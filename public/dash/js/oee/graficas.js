@@ -11,6 +11,7 @@ function cortes() {
     try {
         let fecha = document.getElementById("fecha").value;
         let url_cortes = "/eoo/appJointtiemposCompletos?fecha=" + fecha;
+        console.log(fecha); 
 
         fetch(url_cortes)
             .then((response) => response.json())
