@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 /** Base para modelos que leen una vista de MySQL/MariaDB (solo lectura). */
 abstract class ScheduleViewModel extends Model
 {
-    protected $connection = 'schedule_ensamble';
+    protected $connection = 'schedule_corte';
 
     protected $primaryKey = null;
 

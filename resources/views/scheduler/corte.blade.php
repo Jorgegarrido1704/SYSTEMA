@@ -33,7 +33,7 @@
     @if ($header)
       <p class="text-secondary mb-0">
         Supervisor: {{ $header->supervisor ?: '–' }}.
-        Cargado el {{ $header->week_start->format('d/m/Y H:i') }} desde {{ $header->source_sheet ?: $header->source_file }}.
+        Cargado el {{ $header->loadeweekd_at->format('d/m/Y H:i') }} desde {{ $header->source_sheet ?: $header->source_file }}.
       </p>
     @endif
   </div>

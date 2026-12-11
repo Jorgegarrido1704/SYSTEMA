@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ScheduleLine extends Model
 {
-    protected $connection = 'schedule_ensamble';
+    protected $connection = 'schedule_corte';
 
     protected $table = 'schedule_line';
 
