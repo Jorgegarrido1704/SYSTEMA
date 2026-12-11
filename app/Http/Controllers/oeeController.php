@@ -177,7 +177,11 @@ class oeeController extends Controller
                 'totalCortes' => $totalCortes,
             ]);
         } catch (\Throwable $e) {
-            return response()->json(['error' => $e->getMessage(), 'line' => $e->getLine()], 500);
+            return response()->json([
+                'error' => $e->getMessage(),
+                'archivo' => basename($e->getFile()),
+                'linea' => $e->getLine(),
+            ], 500);
         }
     }
 
