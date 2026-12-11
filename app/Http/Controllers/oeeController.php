@@ -18,6 +18,19 @@ class oeeController extends Controller
         if ($value == '' || $value == null) {
             return redirect('/');
         }
+        $fechaDelDia = Carbon::now()->format('Y-m-d');
+        $planes = ScheduleDaily::dataPerDate($fechaDelDia)
+            ->get(['model_number', 'plan_qty']);
+
+        $cortesPorPn = listasDeCorte::whereIn('pn', $planes->pluck('model_number')->filter()->unique()->values())
+            ->selectRaw('pn, COUNT(*) as total')
+            ->groupBy('pn')
+            ->pluck('total', 'pn');
+
+        $cortesEnElPlan = $planes->sum(
+            fn ($p) => ($cortesPorPn[$p->model_number] ?? 0) * $p->plan_qty
+        );
+        dd($cortesEnElPlan);
 
         return view('oee.index', ['value' => $value, 'cat' => $cat]);
     }
