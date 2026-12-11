@@ -1,12 +1,13 @@
-window.onload = function () {
-    let define_fecha = document.getElementById("fecha").value;
-    if (define_fecha == "") {
-        define_fecha = new Date().toISOString().substring(0, 10);
+document.addEventListener("DOMContentLoaded", function () {
+
+    const fecha = document.getElementById("fecha");
+
+    if (!fecha.value) {
+        fecha.value = new Date().toISOString().substring(0, 10);
     }
-    document.getElementById("fecha").value = define_fecha;
-    cortes();
-    calidad();
-};
+
+    cargarGraficas();
+});
 function cortes() {
     try {
         let fecha = document.getElementById("fecha").value;

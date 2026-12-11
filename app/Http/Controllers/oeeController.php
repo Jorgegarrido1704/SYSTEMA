@@ -161,13 +161,11 @@ class oeeController extends Controller
         );
 
         return response()->json([
-            'resultadoPorMaquina' => $resultadoPorMaquina,
+            'oee' => $oee,
             'disponibilidad' => $disponibilidad,
             'productividad' => $productividad,
-            'oee' => $oee,
             'porcentajeCalidad' => $porcentajeCalidad,
             'totalCortes' => $totalCortes,
-            'totalFallasCalidad' => $totalFallasCalidad,
         ]);
     }
 
