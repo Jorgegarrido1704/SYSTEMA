@@ -124,7 +124,7 @@
                 </li>
 
                  <li class="submenu" id="submenu"><a style="color:white;" href="{{ route('vsm_schedule') }}"
-                    onmouseover=showSchedule();>{{ __('Schedule') }}</a>
+                    onmouseover=showSchedule();>{{ __('Time Study') }}</a>
                     <ul class="submenu" id="schedule" style="display:none;">
                         <li class="submenu" id="submenu"><a style="color:white;" href="{{ route('timeLine') }}">{{ __('Time Study') }}</a></li>
                          <li class="submenu" id="submenu"><a style="color:white;" href="{{ route('index_schedule') }}">{{ __('Schedule') }}</a></li>
