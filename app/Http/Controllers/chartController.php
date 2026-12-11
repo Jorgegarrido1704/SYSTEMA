@@ -63,7 +63,7 @@ class ChartController extends Controller
         $colections = DB::connection('toi')
             ->table('lecturas')
             ->selectRaw(implode(', ', $selects), $bindings)
-            ->where('estado', 'RUN')
+            ->where('estado', 'Corte')
             ->where('maquina', $maquina)
             ->whereBetween('fecha', [$inicio->format('Y-m-d H:i:s'), $fin->format('Y-m-d H:i:s')])
             ->first();
@@ -105,19 +105,11 @@ class ChartController extends Controller
         $registroParos = $paros->get();
 
         // ---- Totales ----
-        if ($maquina == 'M6' || $maquina == 'M2' || $maquina == 'M4' || $maquina == 'M5') {
 
-            $qtyCortes = $totalGeneral > 0 ? round($totalGeneral) : 0;
-            $running = round((($totalGeneral * 6.48)) / 60, 2);
-            if ($running > 720) {
-                $running = round((($totalGeneral * 3.48)) / 60, 2);
-            }
-        } else {
-            $qtyCortes = $totalGeneral > 0 ? round($totalGeneral / 2) : 0;
-            $running = round((($totalGeneral * 6.48) / 2) / 60, 2);
-            if ($running > 720) {
-                $running = round((($totalGeneral * 3.48) / 2) / 60, 2);
-            }
+        $qtyCortes = $totalGeneral > 0 ? round($totalGeneral) : 0;
+        $running = round((($totalGeneral * 6.48)) / 60, 2);
+        if ($running > 720) {
+            $running = round((($totalGeneral * 3.48)) / 60, 2);
         }
 
         // 12 h de turno - 30 min de descanso
