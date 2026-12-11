@@ -30,10 +30,10 @@
     </div>
 
 <div>
-    <input type="hidden" name="cortes" id="cortes" >
-    <input type="hidden" name="rendimiento" id="rendimiento" >
-    <input type="hidden" name="disponibilidad" id="disponibilidad" >
-    <input type="hidden" name="calidad" id="calidad" >
+    <input type="text" name="cortes" id="cortes" >
+    <input type="text" name="rendimiento" id="rendimiento" >
+    <input type="text" name="disponibilidad" id="disponibilidad" >
+    <input type="text" name="calidad" id="calidad" >
 </div>
 </div>
 <br>
