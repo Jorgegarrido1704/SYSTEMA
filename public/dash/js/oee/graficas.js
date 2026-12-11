@@ -158,7 +158,7 @@ function cortes() {
                     });
 
                     let ctx1 = canvasRendimiento.getContext("2d");
-                    let productividad = data.productividad;
+                    let productividad = data.totalCortes;
                     let cortesPlaneados = data.cortesPlaneados;
                     let porcentajeProductividad = ((productividad / cortesPlaneados)*100).toFixed(2);
 
