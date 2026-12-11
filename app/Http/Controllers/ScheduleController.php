@@ -14,7 +14,7 @@ use Illuminate\Support\Collection;
 
 class ScheduleController extends Controller
 {
-    public function schedule_corte(Request $request)
+    public function schedule_ensamble(Request $request)
     {
         $value = session('user');
         $cat = session('categoria');
@@ -50,7 +50,7 @@ class ScheduleController extends Controller
         return view('scheduler.corte', compact('headers', 'header', 'days', 'week', 'day', 'selected', 'lines', 'dates', 'value', 'cat'));
     }
 
-    public function schedule_ensamble(Request $request)
+    public function schedule_corte(Request $request)
     {
         $value = session('user');
         $cat = session('categoria');
