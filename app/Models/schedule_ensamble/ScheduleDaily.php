@@ -2,8 +2,10 @@
 
 namespace App\Models\schedule_ensamble;
 
+use App\Models\listasDeCorte;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /** PK compuesta (line_id, work_date): úsalo para insertar y leer; para actualizar usa where()->update(). */
 class ScheduleDaily extends Model
@@ -29,7 +31,7 @@ class ScheduleDaily extends Model
 
     public function cortes(): HasMany
     {
-        return $this->hasMany(ListasDeCorte::class, 'pn', 'model_number');
+        return $this->hasMany(listasDeCorte::class, 'pn', 'model_number');
     }
 
     public function scopeDataPerDate($query, $fecha)
