@@ -5,11 +5,12 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!fecha.value) {
         fecha.value = new Date().toISOString().substring(0, 10);
     }
-    alert(fecha.value);
+    console.log("archivo cargado dentro");
     registro_paros();
 });
 
 function registro_paros(){
+    console.log("archivo cargado");
      let fecha = document.getElementById("fecha").value;
         let url_cortes = "/eoo/appJointtiemposCompletos?fecha=" + fecha;
         console.log(fecha);
