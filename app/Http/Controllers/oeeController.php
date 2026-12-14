@@ -36,7 +36,7 @@ class oeeController extends Controller
             fn ($p) => ($cortesPorPn[$p->line?->model_number] ?? 0) * $p->plan_qty
         );
 
-        dd($cortesEnElPlan);
+        dd($fechaDelDia, $cortesEnElPlan, $planes, $pns, $cortesPorPn);
 
         return view('oee.index', ['value' => $value, 'cat' => $cat]);
     }
