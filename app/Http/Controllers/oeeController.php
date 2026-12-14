@@ -18,6 +18,7 @@ class oeeController extends Controller
         if ($value == '' || $value == null) {
             return redirect('/');
         }
+        /*
         $fechaDelDia = '2026-12-15';
 
         // Cortes planeados (dos consultas, cada una en su propia conexión)
@@ -36,7 +37,7 @@ class oeeController extends Controller
             fn ($p) => ($cortesPorPn[$p->line?->model_number] ?? 0) * $p->plan_qty
         );
 
-        dd($fechaDelDia, $cortesEnElPlan, $planes, $pns, $cortesPorPn);
+        dd($fechaDelDia, $cortesEnElPlan, $planes, $pns, $cortesPorPn); */
 
         return view('oee.index', ['value' => $value, 'cat' => $cat]);
     }
