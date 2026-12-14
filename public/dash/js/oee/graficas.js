@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!fecha.value) {
         fecha.value = new Date().toISOString().substring(0, 10);
     }
-    console.log("archivo cargado dentro");
+    // //console.log("archivo cargado dentro");
     cargarGraficas();
 });
 
@@ -18,8 +18,8 @@ function cortes() {
         fetch(url_cortes)
             .then((response) => response.json())
             .then((data) => {
-                  console.log("Datos recibidos de todas las máquinas:", data);
-                  alert("Datos recibidos de todas las máquinas: " + JSON.stringify(data));
+                //  console.log("Datos recibidos de todas las máquinas:", data);
+                 // alert("Datos recibidos de todas las máquinas: " + JSON.stringify(data));
                 //   document.getElementById('cortes').value = data.totalCortes;
                 document.getElementById("oee").innerHTML = data.oee;
 
