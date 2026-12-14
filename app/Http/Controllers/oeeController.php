@@ -18,7 +18,7 @@ class oeeController extends Controller
         if ($value == '' || $value == null) {
             return redirect('/');
         }
-        $fechaDelDia = Carbon::now()->format('Y-m-d');
+        $fechaDelDia = '2026-12-15';
 
         // Cortes planeados (dos consultas, cada una en su propia conexión)
         $planes = ScheduleDaily::dataPerDate($fechaDelDia)
