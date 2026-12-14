@@ -289,7 +289,7 @@ function pintarTopDefectos(topDefectos) {
     const tbody = document.getElementById("topDefectosBody");
     tbody.innerHTML = "";
 
-    const medallas = ["🥇", "🥈", "🥉"];
+    const medallas = ["🥇", "🥈", "🥉", "🏅", "🏅"]; // Extendemos a 5 medallas
      if (topDefectos.length === 0 || typeof topDefectos[0] === "string") {
             tbody.innerHTML = `<tr><td colspan="3" class="text-muted">No hay paros registrados para esta fecha o el formato es incorrecto.</td></tr>`;
             return;
@@ -333,7 +333,7 @@ function pintarTablaParos(paros) {
             return;
         }
 
-        const medallas = ["🥇", "🥈", "🥉"];
+        const medallas = ["🥇", "🥈", "🥉", "🏅", "🏅"]; // Extendemos a 5 medallas
         let filasHTML = ""; // Usar una variable es más rápido que modificar el DOM en cada vuelta
 
         datosArray.forEach((registro, i) => {

@@ -225,14 +225,14 @@ class oeeController extends Controller
             ->get()
             ->groupBy('maquina');
 
-        // Top 3 defectos del día (ajusta 'tipo_defecto' al nombre real de tu columna)
+        // Top 5 defectos del día (ajusta 'tipo_defecto' al nombre real de tu columna)
         $topDefectos = DB::connection('toi')
             ->table('calidad_corte_oee')
             ->select('motivo', DB::raw('SUM(qty_errores) as total'))
             ->where('fecha', $fechaDelDia)
             ->groupBy('motivo')
             ->orderByDesc('total')
-            ->limit(3)
+            ->limit(5)
             ->get();
         foreach ($topDefectos as $defecto) {
             $buscarDefectoNombre = DB::table('clavecali')->where('clave', $defecto->motivo)->first();
@@ -260,7 +260,7 @@ class oeeController extends Controller
                 ->where('fecha', $fechaDelDia)
                 ->groupBy('maquina', 'motive')
                 ->orderBy(DB::raw('SUM(time_min)'), 'DESC') // Más seguro para evitar fallos de SQL estricto
-                ->limit(3)
+                ->limit(5)
                 ->get();
 
             return response()->json($paros);
