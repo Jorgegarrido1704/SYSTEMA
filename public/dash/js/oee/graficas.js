@@ -160,15 +160,33 @@ function cortes() {
                     let ctx1 = canvasRendimiento.getContext("2d");
                     let productividad = data.totalCortes;
                     let cortesPlaneados = data.cortesPlaneados;
-                    let porcentajeProductividad = ((productividad / cortesPlaneados)*100).toFixed(2);
-
-                     const tbodycorte = document.getElementById("plan_cut");
+                      const tbodycorte = document.getElementById("plan_cut");
                             tbodycorte.innerHTML = "";
+                    if(productividad === 0 && cortesPlaneados === 0) {
+                     porcentajeProductividad = 0;
+                      tbodycorte.innerHTML = `<tr><td colspan="3" class="text-muted">No hay Corte, Ni Planeados</td></tr>`;
+                    } else if (cortesPlaneados === 0 && productividad > 0) {
+                        porcentajeProductividad = 100;
+                         tbodycorte.innerHTML += `
+                                    <tr>
+                                        <td>No hay cortes planeados</td>
+                                        <td>${productividad ?? 0}</td>
+                                        <td><strong>${(productividad ) ?? 0}</strong></td>
+                                    </tr>`;
 
-                            if (productividad === 0 || typeof cortesPlaneados === 0) {
-                                    tbodycorte.innerHTML = `<tr><td colspan="3" class="text-muted">No hay Corte, Ni Planeados</td></tr>`;
-                                    return;
-                                }
+                    } else {
+                         tbodycorte.innerHTML += `
+                                    <tr>
+                                        <td>${cortesPlaneados ?? 0}</td>
+                                        <td>${productividad ?? 0}</td>
+                                        <td><strong>${(productividad - cortesPlaneados ) ?? 0}</strong></td>
+                                    </tr>`;
+                        porcentajeProductividad = ((productividad / cortesPlaneados)*100).toFixed(2);
+                    }
+
+
+
+
 
 
                                 tbodycorte.innerHTML += `
