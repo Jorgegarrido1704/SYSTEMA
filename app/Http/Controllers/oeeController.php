@@ -176,9 +176,13 @@ class oeeController extends Controller
             $cortesEnElPlan = $cortesEnElPlan > 0 ? $cortesEnElPlan : 0; // Evita división por cero
             $totalCortes = $totalCortes > 0 ? $totalCortes : 0; // Evita división por cero
             // Productividad
-            $productividad = $cortesEnElPlan > 0
-                ? round(($totalCortes / $cortesEnElPlan) * 100, 2)
-                : $totalCortes > 0 ? 100 : 0; // Si no hay cortes planeados, pero sí reales, consideramos 100% productivo
+            if ($cortesEnElPlan > 0 && $totalCortes > 0) {
+                $productividad = round(($totalCortes / $cortesEnElPlan) * 100, 2);
+            } elseif ($cortesEnElPlan === 0 && $totalCortes > 0) {
+                $productividad = 100; // Si no hay cortes planeados, pero sí reales, consideramos 100% productivo
+            } else {
+                $productividad = 0; // Si no hay cortes planeados ni reales, consideramos 0% productivo
+            }
 
             // Calidad
             $porcentajeCalidad = $totalCortes > 0
