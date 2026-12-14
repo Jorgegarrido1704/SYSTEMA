@@ -162,6 +162,23 @@ function cortes() {
                     let cortesPlaneados = data.cortesPlaneados;
                     let porcentajeProductividad = ((productividad / cortesPlaneados)*100).toFixed(2);
 
+                     const tbodycorte = document.getElementById("plan_cut");
+                            tbodycorte.innerHTML = "";
+
+                            if (productividad === 0 || typeof cortesPlaneados === 0) {
+                                    tbodycorte.innerHTML = `<tr><td colspan="3" class="text-muted">No hay Corte, Ni Planeados</td></tr>`;
+                                    return;
+                                }
+
+
+                                tbodycorte.innerHTML += `
+                                    <tr>
+                                        <td>${cortesPlaneados ?? 0}</td>
+                                        <td>${productividad ?? 0}</td>
+                                        <td><strong>${(productividad - cortesPlaneados )}%</strong></td>
+                                    </tr>`;
+
+
                     new Chart(ctx1, {
                         type: "doughnut",
                         data: {
