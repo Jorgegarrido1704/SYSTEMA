@@ -172,11 +172,14 @@ class oeeController extends Controller
             $cortesEnElPlan = $planes->sum(
                 fn ($p) => ($cortesPorPn[$p->line?->model_number] ?? 0) * $p->plan_qty
             );
-            $cortesEnElPlan = $cortesEnElPlan > 0 ? $cortesEnElPlan : $totalCortes; // Evita división por cero
+
+            $cortesReales = $cortesEnElPlan > 0 ? $cortesEnElPlan : $totalCortes;
+
             $totalCortes = $totalCortes > 0 ? $totalCortes : 1; // Evita división por cero
+
             // Productividad
-            $productividad = $cortesEnElPlan > 0
-                ? round(($totalCortes / $cortesEnElPlan) * 100, 2)
+            $productividad = $cortesReales > 0
+                ? round(($totalCortes / $cortesReales) * 100, 2)
                 : 0;
 
             // Calidad

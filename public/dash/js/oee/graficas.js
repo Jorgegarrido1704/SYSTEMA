@@ -175,7 +175,7 @@ function cortes() {
                                     <tr>
                                         <td>${cortesPlaneados ?? 0}</td>
                                         <td>${productividad ?? 0}</td>
-                                        <td><strong>${(productividad - cortesPlaneados )}%</strong></td>
+                                        <td><strong>${(productividad - cortesPlaneados ) ?? 0}</strong></td>
                                     </tr>`;
 
 
