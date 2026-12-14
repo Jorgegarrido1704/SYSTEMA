@@ -184,19 +184,6 @@ function cortes() {
                         porcentajeProductividad = ((productividad / cortesPlaneados)*100).toFixed(2);
                     }
 
-
-
-
-
-
-                                tbodycorte.innerHTML += `
-                                    <tr>
-                                        <td>${cortesPlaneados ?? 0}</td>
-                                        <td>${productividad ?? 0}</td>
-                                        <td><strong>${(productividad - cortesPlaneados ) ?? 0}</strong></td>
-                                    </tr>`;
-
-
                     new Chart(ctx1, {
                         type: "doughnut",
                         data: {
