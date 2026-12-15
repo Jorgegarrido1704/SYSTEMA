@@ -89,6 +89,8 @@ class AddWeek implements ShouldQueue
                         $registro = 'ASM';
                     } elseif ($registroEmpleado->typeWorker == 'Servicio comprado') {
                         $registro = 'SCE';
+                    } elseif ($registroEmpleado->status == 'Incapacidad') {
+                        $registro = 'INC';
                     } else {
                         $registro = 'F';
                     }
