@@ -191,7 +191,8 @@ class oeeController extends Controller
                 : 0;
 
             // Disponibilidad
-            $minutosPlaneados = 450 * $totalMaquinas;
+            //  $minutosPlaneados = 450 * $totalMaquinas; // con un shift
+            $minutosPlaneados = (19 * 60) * $totalMaquinas; // con todo el tiempo de 07:30 a 07:29 del día siguiente
             $disponibilidad = round((($minutosPlaneados - $registrosparos) / $minutosPlaneados) * 100, 2);
 
             // OEE
