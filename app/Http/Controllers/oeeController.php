@@ -47,9 +47,10 @@ class oeeController extends Controller
 
         try {
             $fechaDelDia = $request->input('fecha') ?? Carbon::now()->format('Y-m-d');
+            $siguienteDia = Carbon::parse($fechaDelDia)->addDay()->format('Y-m-d');
             $maquina = $request->input('maquina') ?? '';
             $inicio = $fechaDelDia.' 07:30:00';
-            $fin = $fechaDelDia.' 19:30:00';
+            $fin = $siguienteDia.' 07:29:00';
             $inicioTs = strtotime($inicio);
 
             $runnigGrantotal = 0;
@@ -63,9 +64,9 @@ class oeeController extends Controller
             $queryLecturas = DB::connection('toi')->table('lecturas')
                 ->whereBetween('fecha', [$inicio, $fin]);
             $queryParos = DB::connection('toi')->table('cutting_machine_stops')
-                ->where('fecha', $fechaDelDia);
+                ->whereBetween('fecha', [$inicio, $fin]);
             $queryCalidad = DB::connection('toi')->table('calidad_corte_oee')
-                ->where('fecha', $fechaDelDia);
+                ->whereBetween('fecha', [$inicio, $fin]);
 
             if ($maquina !== '') {
                 $queryLecturas->where('maquina', $maquina);
