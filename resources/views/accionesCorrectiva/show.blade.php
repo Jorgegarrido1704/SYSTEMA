@@ -268,7 +268,7 @@
 
                                     <div class="col-6 mb-3">
                                         <label for="verificadorAccion">Quien aprobara la accion</label>
-                                        <input type="text" name="verificadorAccion" id="verificadorAccion" value="Martin Aleman" class="form-control" readonly>
+                                        <input type="text" name="verificadorAccion" id="verificadorAccion" value="Edward Medina" class="form-control" readonly>
 
                                     </div>
                                     <div class="col-3 mb-3" >
