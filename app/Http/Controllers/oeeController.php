@@ -188,7 +188,8 @@ class oeeController extends Controller
                 'cortesPlaneados' => $cortesEnElPlan,
                 'porcentajeCalidad' => $porcentajeCalidad,
                 'totalCortes' => $totalCortes,
-            ]);
+                'registrosparos' => $registrosparos,
+                'totalFallasCalidad' => $totalFallasCalidad,             ]);
         } catch (\Throwable $e) {
             return response()->json([
                 'error' => $e->getMessage(),
