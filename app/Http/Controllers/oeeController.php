@@ -18,26 +18,6 @@ class oeeController extends Controller
         if ($value == '' || $value == null) {
             return redirect('/');
         }
-        /*
-        $fechaDelDia = '2026-12-15';
-
-        // Cortes planeados (dos consultas, cada una en su propia conexión)
-        $planes = ScheduleDaily::dataPerDate($fechaDelDia)
-            ->with('line:line_id,model_number')   // ajusta a las columnas reales
-            ->get();
-
-        $pns = $planes->pluck('line.model_number')->filter()->unique()->values();
-
-        $cortesPorPn = listasDeCorte::whereIn('pn', $pns)
-            ->selectRaw('pn, COUNT(*) as total')
-            ->groupBy('pn')
-            ->pluck('total', 'pn');
-
-        $cortesEnElPlan = $planes->sum(
-            fn ($p) => ($cortesPorPn[$p->line?->model_number] ?? 0) * $p->plan_qty
-        );
-
-        dd($fechaDelDia, $cortesEnElPlan, $planes, $pns, $cortesPorPn); */
 
         return view('oee.index', ['value' => $value, 'cat' => $cat]);
     }
