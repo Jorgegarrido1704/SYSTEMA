@@ -443,7 +443,7 @@
                     <div class="card shadow mb-4">
                         <div class="card-header py-3">
                             @if($value =="Admin" or $value=="Edward M" or $value=="Luis R")
-                        <form action="{{ route('accionesCorrectivas.aceptarAcciones', ['folio' => $registroPorquest->folioAccion, 'validador' => 'Martin Aleman SGC']) }}" method="GET">
+                        <form action="{{ route('accionesCorrectivas.aceptarAcciones', ['folio' => $registroPorquest->folioAccion, 'validador' => 'Edward Medina SGC']) }}" method="GET">
                             <button type="submit" class="btn btn-success float-center">Aceptar Acciones</button>
                         </form>
                             @endif
