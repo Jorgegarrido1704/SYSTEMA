@@ -71,73 +71,73 @@ class oeeController extends Controller
             $totalCortes = (clone $queryLecturas)->where('estado', 'Corte')->count();
 
             // Tiempos por máquina
-            $resultadoPorMaquina = [];
+            /*   $resultadoPorMaquina = [];
 
-            foreach ($coleccionGeneral as $nombreMaquina => $lecturas) {
-                $run = array_fill_keys($horasBase, 0);
-                $stop = array_fill_keys($horasBase, 0);
+               foreach ($coleccionGeneral as $nombreMaquina => $lecturas) {
+                   $run = array_fill_keys($horasBase, 0);
+                   $stop = array_fill_keys($horasBase, 0);
 
-                $parosTotales = 0;
-                $runningTotal = 0;
-                $lastTiempo = null;
-                $lasStatus = null;
+                   $parosTotales = 0;
+                   $runningTotal = 0;
+                   $lastTiempo = null;
+                   $lasStatus = null;
 
-                foreach ($lecturas as $row) {
-                    $estatus = $row->estado;
-                    $fechaActual = strtotime($row->fecha);
+                   foreach ($lecturas as $row) {
+                       $estatus = $row->estado;
+                       $fechaActual = strtotime($row->fecha);
 
-                    if ($lastTiempo === null) {
-                        $lastTiempo = $fechaActual;
-                        $lasStatus = $estatus;
+                       if ($lastTiempo === null) {
+                           $lastTiempo = $fechaActual;
+                           $lasStatus = $estatus;
 
-                        continue;
-                    }
+                           continue;
+                       }
 
-                    $diffTimeSeconds = abs($fechaActual - $lastTiempo);
-                    $diffTimeMinutes = round($diffTimeSeconds / 60, 2);
+                       $diffTimeSeconds = abs($fechaActual - $lastTiempo);
+                       $diffTimeMinutes = round($diffTimeSeconds / 60, 2);
 
-                    if ($lasStatus == 'STOP' && $diffTimeSeconds > 6) {
-                        $parosTotales += $diffTimeMinutes;
-                        $stopGrantotal += $diffTimeMinutes;
-                    } else {
-                        $runningTotal += $diffTimeMinutes;
-                        $runnigGrantotal += $diffTimeMinutes;
+                       if ($lasStatus == 'STOP' && $diffTimeSeconds > 6) {
+                           $parosTotales += $diffTimeMinutes;
+                           $stopGrantotal += $diffTimeMinutes;
+                       } else {
+                           $runningTotal += $diffTimeMinutes;
+                           $runnigGrantotal += $diffTimeMinutes;
 
-                        // Bloque horario según minutos transcurridos desde las 07:30
-                        $minutosDesdeInicio = (int) floor(($fechaActual - $inicioTs) / 60);
-                        $indice = intdiv(max(0, $minutosDesdeInicio), 60);
-                        $claveHora = $horasBase[$indice] ?? null;
+                           // Bloque horario según minutos transcurridos desde las 07:30
+                           $minutosDesdeInicio = (int) floor(($fechaActual - $inicioTs) / 60);
+                           $indice = intdiv(max(0, $minutosDesdeInicio), 60);
+                           $claveHora = $horasBase[$indice] ?? null;
 
-                        if ($claveHora !== null) {
-                            $run[$claveHora] += $diffTimeMinutes;
-                        }
-                    }
+                           if ($claveHora !== null) {
+                               $run[$claveHora] += $diffTimeMinutes;
+                           }
+                       }
 
-                    $lastTiempo = $fechaActual;
-                    $lasStatus = $estatus;
-                }
+                       $lastTiempo = $fechaActual;
+                       $lasStatus = $estatus;
+                   }
 
-                // Complemento de STOP por hora (una sola vez por máquina)
-                foreach ($horasBase as $h) {
-                    $stop[$h] = max(0, 60 - $run[$h]);
-                }
+                   // Complemento de STOP por hora (una sola vez por máquina)
+                   foreach ($horasBase as $h) {
+                       $stop[$h] = max(0, 60 - $run[$h]);
+                   }
 
-                $resultadoPorMaquina[$nombreMaquina] = [
-                    'tiempo_funcionando_total' => round($runningTotal, 2),
-                    'tiempo_detenido_total' => round($parosTotales, 2),
-                    'desglose_por_hora' => [
-                        'funcionando' => $run,
-                        'detenido' => $stop,
-                    ],
-                ];
-            }
+                   $resultadoPorMaquina[$nombreMaquina] = [
+                       'tiempo_funcionando_total' => round($runningTotal, 2),
+                       'tiempo_detenido_total' => round($parosTotales, 2),
+                       'desglose_por_hora' => [
+                           'funcionando' => $run,
+                           'detenido' => $stop,
+                       ],
+                   ];
+               }
 
-            $resultadoPorMaquina['total'] = [
-                'tiempo_total_funcionando' => round($runnigGrantotal, 2),
-            ];
-            $resultadoPorMaquina['registrosparos'] = [
-                'tiempo_total_detenido' => round($registrosparos, 2),
-            ];
+               $resultadoPorMaquina['total'] = [
+                   'tiempo_total_funcionando' => round($runnigGrantotal, 2),
+               ];
+               $resultadoPorMaquina['registrosparos'] = [
+                   'tiempo_total_detenido' => round($registrosparos, 2),
+               ];*/
 
             // Cortes planeados (dos consultas, cada una en su propia conexión)
             $planes = ScheduleDaily::dataPerDate($fechaDelDia)
@@ -158,10 +158,12 @@ class oeeController extends Controller
             $cortesEnElPlan = $cortesEnElPlan > 0 ? $cortesEnElPlan : 0; // Evita división por cero
             $totalCortes = $totalCortes > 0 ? $totalCortes : 0; // Evita división por cero
             // Productividad
-            if ($cortesEnElPlan > 0 && $totalCortes > 0) {
+            if ($cortesEnElPlan > 0 && $totalCortes > 0 && $cortesEnElPlan >= $totalCortes) {
                 $productividad = round(($totalCortes / $cortesEnElPlan) * 100, 2);
             } elseif ($cortesEnElPlan === 0 && $totalCortes > 0) {
                 $productividad = 100; // Si no hay cortes planeados, pero sí reales, consideramos 100% productivo
+            } elseif ($cortesEnElPlan < $totalCortes) {
+                $productividad = 100;
             } else {
                 $productividad = 0; // Si no hay cortes planeados ni reales, consideramos 0% productivo
             }
