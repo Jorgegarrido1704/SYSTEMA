@@ -19,7 +19,7 @@ function cortes() {
             .then((response) => response.json())
             .then((data) => {
                   console.log("Datos recibidos de todas las máquinas:", data);
-                 // alert("Datos recibidos de todas las máquinas: " + JSON.stringify(data));
+                  alert("Datos recibidos de todas las máquinas: " + JSON.stringify(data));
                 //   document.getElementById('cortes').value = data.totalCortes;
                 document.getElementById("oee").innerHTML = data.oee;
 
