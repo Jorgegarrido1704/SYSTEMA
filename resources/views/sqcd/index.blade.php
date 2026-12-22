@@ -1,143 +1,64 @@
 @extends('layouts.main')
 
 @section('contenido')
- <!-- Page Heading -->
- <div class="d-sm-flex align-items-center justify-content-between mb-4"> </div>
+<style>
+  #tablero .letra{width:64px;font-size:2.8rem;font-weight:700;color:#fff;background:#6c757d}
+  #tablero .ok{background:#1e7e34!important;color:#fff}
+  #tablero .mal{background:#c82333!important;color:#fff}
+  #tablero .valor{font-size:1.4rem;font-weight:700}
+  #tablero .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+  #tablero .cal span{background:#e9ecef;border-radius:3px;padding:2px}
+</style>
 
- <div class="row text-center mb-4">
-    <!--
-     --- Q ---
-    -->
-    <div class="col-xl-3 col-md-3 mb-4">
-        <div class="card h-100 shadow-sm border-0 d-flex flex-row">
-            <div class="card-header bg-primary text-white font-weight-bold py-5">
-               <h2 class="display-2 font-weight-bold text-white mb-0 align-items-center">S</h2>
-            </div>
-         
-            <div class="card-body d-flex  justify-content-center py-5">
-                <div class="row">
-                    <div class="col-md-12 mb-4">
-                        <h2 class="display-6 font-weight-bold text-dark mb-0">{{ __('Safety') }}</h2>
-                    </div>
-                    <div class="col-md-6">
-                        <h4 class="display-6 font-weight-bold text-dark mb-0"> {{ __('Accidents') }}</h4>
-                        <h6 class="display-6 font-weight-bold text-dark mb-1"> {{ __('Goal') }} 0</h6>
-                    </div>
-                        <div class="col-md-6">
-                        <h4 class="display-6 font-weight-bold text-primary mb-0"> 0</h4>
-                    </div>
-                        <div class="col-md-6">
-                        <h4 class="display-6 font-weight-bold text-dark mb-0"> {{ __('Findings') }}</h4>
-                    </div>
-                        <div class="col-md-6">
-                        <h4 class="display-6 font-weight-bold text-primary mb-0"> 4 </h4>
-                    </div>
-                </div>
-
-            </div>
-        </div>
+<div id="tablero" data-url="{{ route('tablero.datos') }}">
+  <div class="form-row align-items-end mb-3">
+    <div class="col-md-3">
+      <label for="fArea">Área</label>
+      {{-- MODIFICABLE: las opciones llegan del controlador (areas) --}}
+      <select id="fArea" class="form-control"><option>Todas</option></select>
     </div>
-    <!--
-     --- Q ---
-    -->
-    <div class="col-xl-3 col-md-3 mb-4">
-        <div class="card h-100 shadow-sm border-0 d-flex flex-row">
-            <div class="card-header bg-primary text-white font-weight-bold py-5">
-               <h2 class="display-2 font-weight-bold text-white mb-0 align-items-center">Q</h2>
-            </div>
-         
-            <div class="card-body d-flex  justify-content-center py-5">
-                <div class="row">
-                    <div class="col-md-12 mb-4">
-                        <h2 class="display-6 font-weight-bold text-dark mb-0">{{ __('Quality') }}</h2>
-                    </div>
-                    <div class="col-md-6">
-                        <h4 class="display-6 font-weight-bold text-dark mb-0"> {{ __('FTQ') }}</h4>
-                        <h6 class="display-6 font-weight-bold text-dark mb-1"> {{ __('Goal') }} > 98.0%</h6>
-                    </div>
-                        <div class="col-md-6">
-                        <h4 class="display-6 font-weight-bold text-primary mb-0"> 0</h4>
-                    </div>
-                        <div class="col-md-6">
-                        <h4 class="display-6 font-weight-bold text-dark mb-0"> {{ __('Findings') }}</h4>
-                        <h6 class="display-6 font-weight-bold text-dark mb-1"> {{ __('Customer Complaints') }} 0</h6>
-                    </div>
-                        <div class="col-md-6">
-                        <h4 class="display-6 font-weight-bold text-primary mb-0"> 4 </h4>
-                    </div>
-                </div>
-
-            </div>
-        </div>
+    <div class="col-md-3">
+      {{-- MODIFICABLE: vacío = última fecha capturada --}}
+      <label for="fFecha">Fecha</label>
+      <input type="date" id="fFecha" class="form-control">
     </div>
-     <!--
-     --- C ---
-    -->
-    <div class="col-xl-3 col-md-3 mb-4">
-        <div class="card h-100 shadow-sm border-0 d-flex flex-row">
-            <div class="card-header bg-primary text-white font-weight-bold py-5">
-               <h2 class="display-2 font-weight-bold text-white mb-0 align-items-center">C</h2>
-            </div>
-         
-            <div class="card-body d-flex  justify-content-center py-5">
-                <div class="row">
-                    <div class="col-md-12 mb-4">
-                        <h2 class="display-6 font-weight-bold text-dark mb-0">{{ __('Cost') }}</h2>
-                    </div>
-                    <div class="col-md-6">
-                        <h4 class="display-6 font-weight-bold text-dark mb-0"> {{ __('Scrap') }} (MXN)</h4>
-                         <h6 class="display-6 font-weight-bold text-dark mb-1"> {{ __('Goal') }} < $7,500</h6>
-                    </div>
-                        <div class="col-md-6">
-                        <h4 class="display-6 font-weight-bold text-primary mb-0"> $2,460</h4>
-                    </div>
-                        <div class="col-md-6">
-                        <h4 class="display-6 font-weight-bold text-dark mb-0"> {{ __('Over Time') }}</h4>
-                    </div>
-                        <div class="col-md-6">
-                        <h4 class="display-6 font-weight-bold text-primary mb-0"> 4 </h4>
-                    </div>
-                </div>
-
-            </div>
-        </div>
+    <div class="col-md-6">
+      {{-- MODIFICABLE: botones para mostrar u ocultar cada sección --}}
+      <div id="botones" class="text-md-right"></div>
     </div>
-     <!--
-     --- D ---
-    -->
-    <div class="col-xl-3 col-md-3 mb-4">
-        <div class="card h-100 shadow-sm border-0 d-flex flex-row">
-            <div class="card-header bg-primary text-white font-weight-bold py-5">
-               <h2 class="display-2 font-weight-bold text-white mb-0 align-items-center">D</h2>
-            </div>
-         
-            <div class="card-body d-flex  justify-content-center py-5">
-                <div class="row">
-                    <div class="col-md-12 mb-4">
-                        <h2 class="display-6 font-weight-bold text-dark mb-0">{{ __('Deliver on Time') }}</h2>
-                    </div>
-                    <div class="col-md-6">
-                        <h4 class="display-6 font-weight-bold text-dark mb-0"> {{ __('Plan Adherence') }}</h4>
-                        <h6 class="display-6 font-weight-bold text-dark mb-1"> {{ __('Goal') }} < $7,500</h6>
-                    </div>
-                        <div class="col-md-6">
-                        <h4 class="display-6 font-weight-bold text-primary mb-0"> 0</h4>
-                    </div>
-                        <div class="col-md-6">
-                        <h4 class="display-6 font-weight-bold text-dark mb-0"> {{ __('Findings') }}</h4>
-                    </div>
-                        <div class="col-md-6">
-                        <h4 class="display-6 font-weight-bold text-primary mb-0"> 4 </h4>
-                    </div>
-                </div>
+  </div>
+  <div id="resumen" class="alert alert-secondary" role="status">Cargando…</div>
 
-            </div>
+  <section data-seccion="Resultado del día">
+    <h5>Resultado del día</h5>
+    <div class="row" id="sqcd"></div>
+  </section>
+
+  <section data-seccion="Almacén, Mantto. y OEE">
+    <h5>Almacén, Mantenimiento y OEE</h5>
+    <div class="row" id="operacion"></div>
+  </section>
+
+  <section data-seccion="Calendario">
+    <h5 id="mes">Calendario SQCD del mes</h5>
+    <div class="row" id="calendario"></div>
+  </section>
+
+  <section data-seccion="Tendencias">
+    <h5>Tendencia de las últimas 20 fechas</h5>
+    <div class="row">
+      @foreach (['gS' => 'S: accidentes y hallazgos', 'gQ' => 'Q: FTQ', 'gC' => 'C: scrap vs meta (MXN)', 'gD' => 'D: adherencia y embarques'] as $id => $titulo)
+        <div class="col-lg-6 mb-4">
+          <div class="card card-body">
+            <h6>{{ $titulo }}</h6>
+            <div style="height:220px"><canvas id="{{ $id }}"></canvas></div>
+          </div>
         </div>
+      @endforeach
     </div>
+  </section>
+</div>
 
-
- </div>
-
-
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="{{ asset('js/tablero.js') }}"></script>
 @endsection
