@@ -110,7 +110,6 @@ Route::controller(pruebasElectricasController::class)->group(function () {
 Route::controller(sqcdController::class)->group(function () {
     Route::get('/sqcd/index', 'index_sqcd')->name('sqcd.index');
     Route::get('/sqcd/historial_datos','datos')->name('tablero.datos');
-
 });
 
 Route::controller(ScheduleController::class)->group(function () {
