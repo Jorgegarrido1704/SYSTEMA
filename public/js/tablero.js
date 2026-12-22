@@ -124,7 +124,7 @@
       pintarTendencias(j.historial, j.metas);
     } catch (err) {
       console.error(err);
-      $('resumen').textContent = 'No se pudo cargar el tablero. Recargue la página.';
+      $('resumen').textContent = `No se pudo cargar el tablero. Error: ${err.message}. Dirección consultada: ${root.dataset.url}`;
     }
   }
 
