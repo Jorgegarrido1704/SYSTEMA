@@ -30,7 +30,7 @@
   // Cada fila: [etiqueta, valor, meta]
   const tarjeta = (letra, titulo, ok, filas, col) => `
     <div class="${col} mb-3"><div class="card h-100 flex-row">
-      <div class="letra ${clase(ok)} d-flex align-items-center justify-content-center">${letra}</div>
+      <div style="${letra.length > 1 ? 'font-size:1.4rem' : ''}" class="letra ${clase(ok)} d-flex align-items-center justify-content-center">${letra}</div>
       <div class="card-body p-2">
         <h6 class="font-weight-bold">${titulo} <small>(${texto(ok)})</small></h6>
         ${filas.map(([e, v, meta]) => `

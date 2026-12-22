@@ -27,7 +27,7 @@ class sqcdController extends Controller
 
     public function datos(Request $request)
     {
-        $area = $request->query('area', 'Todas');
+        $area  = $request->query('area', 'Todas');
         $fecha = $request->query('fecha') ?: '2026-11-20'; // MODIFICABLE: usar la última fecha de la BD
 
         // MODIFICABLE: metas (hoja Metas; son valores de ejemplo)
@@ -53,7 +53,7 @@ class sqcdController extends Controller
             if ($f->isWeekend()) {
                 continue;
             }
-            $historial[] = array_merge($dia, [
+            $historial[] = array_merge($dia, $i === 0 ? ['fecha' => $f->toDateString()] : [
                 'fecha' => $f->toDateString(),
                 'hallazgos' => 2 + $i % 4,
                 'ftq' => 0.978 + ($i % 6) / 500,
