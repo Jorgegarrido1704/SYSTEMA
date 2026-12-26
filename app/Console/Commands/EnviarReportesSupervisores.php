@@ -33,6 +33,7 @@ class EnviarReportesSupervisores extends Command
             $supervisor = personalBergsModel::where('employeeName', $nombre)
                 ->whereNotNull('email')
                 ->where('email', '!=', '')
+                ->where('status', '!=', 'Baja')
                 ->first();
 
             if (! $supervisor) {

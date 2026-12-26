@@ -21,7 +21,7 @@ trait GeneraReportes
      */
     protected function construirRelogChecador(int $week, ?array $numeros = null): Spreadsheet
     {
-        $year = Carbon::now()->year;
+        $year = Carbon::now()->isoWeekYear;
         $inicio = Carbon::now()->setISODate($year, $week, 1)->format('Y-m-d 00:00:00');
         $fin = Carbon::now()->setISODate($year, $week, 7)->format('Y-m-d 23:59:59');
 
@@ -49,6 +49,7 @@ trait GeneraReportes
             )
             ->whereBetween("{$tabla}.fechaRegistro", [$inicio, $fin])
             ->when($numeros !== null, fn ($q) => $q->whereIn("{$tabla}.employeeNumber", $numeros))
+            ->where(fn ($q) => $q->whereNull('p.status')->orWhere('p.status', '!=', 'Baja'))
             ->orderBy("{$tabla}.employeeNumber")
             ->orderBy("{$tabla}.fechaRegistro")
             ->get();
@@ -57,9 +58,7 @@ trait GeneraReportes
         $i = 2;
 
         foreach ($datos as $d) {
-            $tiempoPlanta = $d->entrada
-                ? round($this->minutos($d->entrada, $d->salida ?? Carbon::now()) / 60, 2)
-                : 0;
+            $tiempoPlanta = round($this->minutosTrabajados($d->entrada, $d->salida) / 60, 2);
 
             $desayuno = $this->minutos($d->desayunoSalida, $d->desayunoEntrada);
             $comida = $this->minutos($d->comidaSalida, $d->comidaEntrada);
@@ -123,7 +122,7 @@ trait GeneraReportes
 
     protected function construirListaAsistencia(int $week, $lider): Spreadsheet
     {
-        $year = Carbon::now()->year;
+        $year = Carbon::now()->isoWeekYear;
         $datestart = Carbon::now()->setISODate($year, $week, 1)->format('Y-m-d');
         $datefin = Carbon::now()->setISODate($year, $week, 7)->format('Y-m-d');
 
@@ -132,61 +131,68 @@ trait GeneraReportes
         $titulo = str_replace(['*', ':', '/', '\\', '?', '[', ']'], '', $lider->employeeName);
         $sheet->setTitle(mb_substr($titulo, 0, 31));
 
-        $sheet->setCellValue('P1', Carbon::now()->format('d-m-Y'));
+        $sheet->setCellValue('U1', Carbon::now()->format('d-m-Y'));
         $sheet->setCellValue('C6', $lider->employeeArea ?? 'Sin área');
         $sheet->setCellValue('J6', $lider->employeeName);
         $sheet->setCellValue('D8', $week);
         $sheet->setCellValue('G8', $datestart);
         $sheet->setCellValue('M8', $datefin);
 
-        foreach (['C', 'D', 'E', 'F', 'G', 'H', 'I'] as $n => $col) {
-            $sheet->setCellValue($col.'11', Carbon::now()->setISODate($year, $week, $n + 1)->format('d-m'));
+        // campo del dia => [columna Asistencia, columna TE, campo horas extra, titulo]
+        $columnas = [
+            'lunes' => ['C', 'D', 'extLunes', 'LUNES'],
+            'martes' => ['E', 'F', 'extMartes', 'MARTES'],
+            'miercoles' => ['G', 'H', 'extMiercoles', 'MIERCOLES'],
+            'jueves' => ['I', 'J', 'extJueves', 'JUEVES'],
+            'viernes' => ['K', 'L', 'extViernes', 'VIERNES'],
+            'sabado' => ['M', 'N', 'extSabado', 'SABADO'],
+            'domingo' => ['O', 'P', 'extDomingo', 'DOMINGO'],
+        ];
+
+        // La fecha va junto al nombre del dia (fila 10); la fila 11 es de la plantilla
+        $n = 1;
+        foreach ($columnas as [$colAsistencia, , , $titulo]) {
+            $fecha = Carbon::now()->setISODate($year, $week, $n++)->format('d-m');
+            $sheet->setCellValue($colAsistencia.'10', "{$titulo} {$fecha}");
         }
+
+        $bajas = personalBergsModel::where('status', 'Baja')->pluck('employeeNumber')
+            ->map(fn ($numero) => (string) $numero)
+            ->all();
 
         $asistencias = DB::table('assistence')
             ->where('week', $week)
             ->where('lider', $lider->employeeName)
-            ->get();
-
-        // columna => [campo del dia, campo horas extra, campo tt]
-        $columnas = [
-            'C' => ['lunes', 'extLunes', 'tt_lunes'],
-            'D' => ['martes', 'extMartes', 'tt_martes'],
-            'E' => ['miercoles', 'extMiercoles', 'tt_miercoles'],
-            'F' => ['jueves', 'extJueves', 'tt_jueves'],
-            'G' => ['viernes', 'extViernes', 'tt_viernes'],
-            'H' => ['sabado', 'extSabado', 'tt_sabado'],
-            'I' => ['domingo', 'extDomingo', 'tt_domingo'],
-        ];
+            ->where('yearOfAssistence', $year)
+            ->get()
+            ->reject(fn ($row) => in_array((string) $row->id_empleado, $bajas, true)
+                || in_array(substr($row->id_empleado, 1), $bajas, true));
 
         $t = 12;
         foreach ($asistencias as $row) {
             $sheet->setCellValue('A'.$t, $row->name);
             $sheet->setCellValue('B'.$t, substr($row->id_empleado, 1));
 
-            $codigos = [];
-            foreach ($columnas as $col => [$dia, $extra, $tt]) {
-                $codigo = strtoupper(str_replace('-', '', $row->$dia ?? ''));
-                $codigos[] = $codigo;
-                $sheet->setCellValue($col.$t, $codigo.' TE:'.$row->$extra.' TT:'.$row->$tt);
+            $incidencias = [];
+            foreach ($columnas as $dia => [$colAsistencia, $colTe, $extra]) {
+                $codigo = strtoupper(trim(str_replace('-', '', $row->$dia ?? '')));
+                $sheet->setCellValue($colAsistencia.$t, $codigo);
+                $sheet->setCellValue($colTe.$t, $row->$extra);
+
+                if (in_array($codigo, ['V', 'R', 'PSS', 'PCS', 'F', 'INC'], true)) {
+                    $incidencias[] = $codigo;
+                }
             }
 
-            $sheet->setCellValue('J'.$t, $row->extras);
-            $sheet->setCellValue('K'.$t, $row->tiempoPorTiempo);
+            [$horas, $descansos] = $this->resumenReloj($row->id_empleado, $datestart, $datefin);
 
-            if (in_array('R', $codigos)) {
-                $sheet->setCellValue('L'.$t, 'NO');
-                $sheet->setCellValue('N'.$t, 'NOK');
-                $sheet->setCellValue('P'.$t, 'NOK');
-            } elseif (in_array('F', $codigos)) {
-                $sheet->setCellValue('L'.$t, 'SI');
-                $sheet->setCellValue('N'.$t, 'NOK');
-                $sheet->setCellValue('P'.$t, 'NOK');
-            } else {
-                $sheet->setCellValue('L'.$t, 'NO');
-                $sheet->setCellValue('M'.$t, 'OK');
-                $sheet->setCellValue('O'.$t, 'OK');
-            }
+            $sheet->setCellValue('Q'.$t, min($horas, 50));
+            $sheet->setCellValue('R'.$t, round(max($horas - 50, 0), 2));
+            $sheet->setCellValue('S'.$t, $descansos);
+            $sheet->setCellValue('T'.$t, implode(', ', $incidencias));
+
+            $pierdeBono = array_intersect($incidencias, ['R', 'F']) !== [];
+            $sheet->setCellValue(($pierdeBono ? 'V' : 'U').$t, 'X');
             $t++;
         }
 
@@ -207,16 +213,16 @@ trait GeneraReportes
         foreach ($conceptos as $n => [$concepto, $codigo, $instruccion]) {
             $sheet->setCellValue('A'.$t, $concepto);
             $sheet->setCellValue('B'.$t, $codigo);
-            $sheet->mergeCells("C{$t}:K{$t}");
+            $sheet->mergeCells("C{$t}:P{$t}");
             $sheet->setCellValue('C'.$t, $instruccion);
-            $sheet->mergeCells("L{$t}:P{$t}");
+            $sheet->mergeCells("Q{$t}:V{$t}");
             if ($n === 0) {
-                $sheet->setCellValue('L'.$t, 'OBSERVACIONES');
+                $sheet->setCellValue('Q'.$t, 'OBSERVACIONES');
             }
             $t++;
         }
 
-        $sheet->getStyle('A10:P'.($t - 1))->applyFromArray([
+        $sheet->getStyle('A10:V'.($t - 1))->applyFromArray([
             'font' => ['bold' => true],
             'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER],
             'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN]],
@@ -226,9 +232,9 @@ trait GeneraReportes
         $t++;
         $firmas = [
             ['A', 'B', 'Autorizacion LIDER', $lider->employeeName],
-            ['D', 'F', 'Autorizacion SUPERVISOR', $lider->employeeLider],
-            ['H', 'J', 'Autorizacion GERENTE DE AREA', 'GUILLEN MIRANDA JUAN JOSE'],
-            ['L', 'O', 'Autorizacion RH', 'AGUILAR HERNANDEZ ANA PAOLA'],
+            ['D', 'H', 'Autorizacion SUPERVISOR', $lider->employeeLider],
+            ['J', 'P', 'Autorizacion GERENTE DE AREA', 'GUILLEN MIRANDA JUAN JOSE'],
+            ['R', 'V', 'Autorizacion RH', 'AGUILAR HERNANDEZ ANA PAOLA'],
         ];
 
         foreach ($firmas as [$desde, $hasta, $rol, $nombre]) {
@@ -239,11 +245,58 @@ trait GeneraReportes
             }
         }
 
-        foreach (range('A', 'P') as $col) {
-            $sheet->getColumnDimension($col)->setAutoSize(true);
-        }
+        $sheet->getColumnDimension('T')->setWidth(28);
 
         return $spreadsheet;
+    }
+
+    /** Devuelve [horas en planta de lunes a domingo, descansos laborados] */
+    protected function resumenReloj($idEmpleado, string $desde, string $hasta): array
+    {
+        $buscar = fn ($numero) => relogChecadorModel::where('employeeNumber', $numero)
+            ->whereBetween('fechaRegistro', [$desde.' 00:00:00', $hasta.' 23:59:59'])
+            ->get();
+
+        $checadas = $buscar($idEmpleado);
+        if ($checadas->isEmpty()) {
+            $checadas = $buscar(substr($idEmpleado, 1));
+        }
+
+        $minutos = 0;
+        $descansos = 0;
+        $porDia = $checadas->groupBy(fn ($c) => Carbon::parse($c->fechaRegistro)->format('Y-m-d'));
+
+        foreach ($porDia as $fecha => $registros) {
+            if (! $registros->contains(fn ($c) => ! empty($c->entrada))) {
+                continue;
+            }
+
+            if (Carbon::parse($fecha)->isWeekend()) {
+                $descansos++;
+            }
+
+            // Si hay varios registros el mismo dia, se toma el mayor para no sumar doble
+            $minutos += $registros->max(fn ($c) => $this->minutosTrabajados($c->entrada, $c->salida));
+        }
+
+        return [round($minutos / 60, 2), $descansos];
+    }
+
+    protected function minutosTrabajados($entrada, $salida): int
+    {
+        if (! $entrada || ! $salida) {
+            return 0;
+        }
+
+        $inicio = Carbon::parse($entrada);
+        $fin = Carbon::parse($salida);
+
+        // Turno nocturno: la salida es al dia siguiente
+        if ($fin->lt($inicio)) {
+            $fin->addDay();
+        }
+
+        return (int) abs($inicio->diffInMinutes($fin));
     }
 
     protected function excelComoTexto(Spreadsheet $spreadsheet): string
