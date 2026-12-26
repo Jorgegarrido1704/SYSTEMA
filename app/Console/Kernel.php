@@ -79,6 +79,10 @@ class Kernel extends ConsoleKernel
             ->onFailure(function () {
                 Log::error('El job de acciones correctivas falló.');
             });
+
+        $schedule->command('reportes:supervisores')
+            ->weeklyOn(0, '23:00')
+            ->timezone('America/Mexico_City');
     }
 
     /**

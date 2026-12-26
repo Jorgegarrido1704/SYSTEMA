@@ -390,6 +390,12 @@ class AdminSupControlloer extends Controller
                 \App\Jobs\reportemaquinasdecorte::dispatch();
             } elseif ($request->input('setAddWeek') == 7) {
                 \App\Jobs\updateRoutingsTimes::dispatch();
+            } elseif ($request->input('setAddWeek') == 8) {
+                \Illuminate\Support\Facades\Artisan::queue('reportes:supervisores', [
+                    'semana' => now()->isoWeek(),
+                ]);
+
+                return back()->with('resultado', 'Envío de reportes en proceso.');
             }
         }
 
