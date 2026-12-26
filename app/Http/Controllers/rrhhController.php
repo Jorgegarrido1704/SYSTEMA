@@ -8,6 +8,7 @@ use App\Models\assistence;
 use App\Models\personalBergsModel;
 use App\Models\registroVacacionesModel;
 use App\Models\relogChecadorModel;
+use App\Traits\GeneraReportes;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +22,8 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class rrhhController extends Controller
 {
+    use GeneraReportes;
+
     public function rrhhDashBoard()
     {
 
@@ -694,9 +697,10 @@ class rrhhController extends Controller
 
     }
 
-    public function excelRelogChecador(Request $request)
+    /*public function excelRelogChecador(Request $request)
     {
-        $week = $request->input('semana');
+
+        $week = $request->input('semana') ?? Carbon::now()->week();
         $week = preg_replace('/[^0-9]/', '', $week);
         $diaInicialSemana = Carbon::now()->setISODate(Carbon::now()->year, $week, 1);
         $diaInicialSemana = Carbon::parse($diaInicialSemana)->format('Y-m-d 00:00:00');
@@ -815,6 +819,40 @@ class rrhhController extends Controller
 
         $writer->save('php://output');
         exit;
+    }*/
+
+    public function excelRelogChecador(Request $request)
+    {
+        $week = (int) preg_replace('/[^0-9]/', '', $request->input('semana') ?? Carbon::now()->isoWeek());
+        $writer = new Xlsx($this->construirRelogChecador($week));
+
+        return Response::streamDownload(
+            fn () => $writer->save('php://output'),
+            "Reporte_incidencias_semana_{$week}.xlsx",
+            ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']
+        );
+    }
+
+    public function exportarListaAsistenciaIndividual(Request $request)
+    {
+        date_default_timezone_set('America/Mexico_City');
+        $week = (int) preg_replace('/[^0-9]/', '', $request->input('numeroSemanaIncidencias') ?? '');
+
+        $lider = personalBergsModel::select('employeeLider', 'employeeName', 'employeeArea')
+            ->where('user', session('user'))
+            ->first();
+
+        if (! $lider || ! $week) {
+            return redirect()->route('rrhhDashBoard');
+        }
+
+        $writer = new Xlsx($this->construirListaAsistencia($week, $lider));
+
+        return Response::streamDownload(
+            fn () => $writer->save('php://output'),
+            "Reporte de asistencias semana {$week}.xlsx",
+            ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']
+        );
     }
 
     public function exportarListaAsistencia(Request $request)
@@ -1085,7 +1123,7 @@ class rrhhController extends Controller
         );
     }
 
-    public function exportarListaAsistenciaIndividual(Request $request)
+    /*public function exportarListaAsistenciaIndividual(Request $request)
     {
 
         $value = session('user');
@@ -1303,7 +1341,7 @@ class rrhhController extends Controller
             $fileName,
             ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']
         );
-    }
+    }*/
 
     public function personalShift(Request $request)
     {

@@ -1,0 +1,74 @@
+<?php
+
+// app/Console/Commands/EnviarReportesSupervisores.php
+
+namespace App\Console\Commands;
+
+use App\Models\personalBergsModel;
+use App\Traits\GeneraReportes;
+use Carbon\Carbon;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+
+class EnviarReportesSupervisores extends Command
+{
+    use GeneraReportes;
+
+    protected $signature = 'reportes:supervisores {semana?}';
+
+    protected $description = 'Envia los reportes semanales a cada supervisor';
+
+    public function handle(): int
+    {
+        date_default_timezone_set('America/Mexico_City');
+        $week = (int) ($this->argument('semana') ?? Carbon::now()->isoWeek());
+
+        $nombres = personalBergsModel::whereNotNull('employeeLider')
+            ->where('employeeLider', '!=', '')
+            ->distinct()
+            ->pluck('employeeLider');
+
+        foreach ($nombres as $nombre) {
+            $supervisor = personalBergsModel::where('employeeName', $nombre)
+                ->whereNotNull('email')
+                ->where('email', '!=', '')
+                ->first();
+
+            if (! $supervisor) {
+                $this->warn("Sin email: {$nombre}");
+
+                continue;
+            }
+
+            try {
+                $numeros = personalBergsModel::where('employeeLider', $nombre)
+                    ->pluck('employeeNumber')
+                    ->all();
+
+                $reloj = $this->excelComoTexto($this->construirRelogChecador($week, $numeros));
+                $lista = $this->excelComoTexto($this->construirListaAsistencia($week, $supervisor));
+
+                Mail::raw(
+                    "Hola {$nombre}, adjuntamos los reportes de la semana {$week}.",
+                    function ($message) use ($week, $reloj, $lista) {
+                        $mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+                        //                        $message->to($supervisor->email)
+                        $message->to('jgarrido@mx.bergstrominc.com')
+                            ->subject("Reportes semana {$week}")
+                            ->attachData($reloj, "Reporte_incidencias_semana_{$week}.xlsx", ['mime' => $mime])
+                            ->attachData($lista, "Reporte_asistencias_semana_{$week}.xlsx", ['mime' => $mime]);
+                    }
+                );
+
+                $this->info("Enviado a {$supervisor->email}");
+            } catch (\Throwable $e) {
+                Log::error("Reporte de {$nombre}: {$e->getMessage()}");
+                $this->error("Error con {$nombre}: {$e->getMessage()}");
+            }
+        }
+
+        return self::SUCCESS;
+    }
+}
