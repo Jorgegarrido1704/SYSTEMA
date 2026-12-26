@@ -391,11 +391,13 @@ class AdminSupControlloer extends Controller
             } elseif ($request->input('setAddWeek') == 7) {
                 \App\Jobs\updateRoutingsTimes::dispatch();
             } elseif ($request->input('setAddWeek') == 8) {
-                \Illuminate\Support\Facades\Artisan::queue('reportes:supervisores', [
+                set_time_limit(300);
+
+                \Illuminate\Support\Facades\Artisan::call('reportes:supervisores', [
                     'semana' => now()->isoWeek(),
                 ]);
 
-                return back()->with('resultado', 'Envío de reportes en proceso.');
+                return back()->with('resultado', \Illuminate\Support\Facades\Artisan::output());
             }
         }
 
