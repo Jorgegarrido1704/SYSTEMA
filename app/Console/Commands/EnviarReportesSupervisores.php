@@ -49,14 +49,28 @@ class EnviarReportesSupervisores extends Command
 
                 $reloj = $this->excelComoTexto($this->construirRelogChecador($week, $numeros));
                 $lista = $this->excelComoTexto($this->construirListaAsistencia($week, $supervisor));
+                $cuerpo = '<p>Hola <strong>'.e($nombre).'</strong>,</p>'
+                        ."<p>Adjuntamos los reportes de la semana <strong>{$week}</strong>:</p>"
+                        .'<ul>'
+                        .'<li>Reporte de incidencias (reloj checador)</li>'
+                        .'<li>Lista de asistencia</li>'
+                        .'</ul>'
+                        .'<p>Quedando atentos a sus comentarios y mejoras'
+                        .'<p>Saludos,<br>Recursos Humanos & TI</p>';
 
                 Mail::raw(
-                    "Hola {$nombre}, adjuntamos los reportes de la semana {$week}.",
-                    function ($message) use ($week, $reloj, $lista) {
+                    $cuerpo,
+                    function ($message) use ($supervisor, $week, $reloj, $lista) {
                         $mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+                        // $message->to('jgarrido@mx.bergstrominc.com')
+                        $message->to($supervisor->email)
 
-                        //                        $message->to($supervisor->email)
-                        $message->to('jgarrido@mx.bergstrominc.com')
+                            ->cc([
+                                'paguilar@mx.bergstrominc.com',
+                                'mabibarra@mx.bergstrominc.com',
+                                'jlopez@mx.bergstrominc.com',
+                            ])
+                            ->bcc('jgarrido@mx.bergstrominc.com')
                             ->subject("Reportes semana {$week}")
                             ->attachData($reloj, "Reporte_incidencias_semana_{$week}.xlsx", ['mime' => $mime])
                             ->attachData($lista, "Reporte_asistencias_semana_{$week}.xlsx", ['mime' => $mime]);
