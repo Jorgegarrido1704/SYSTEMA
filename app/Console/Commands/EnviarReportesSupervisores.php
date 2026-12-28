@@ -58,7 +58,7 @@ class EnviarReportesSupervisores extends Command
                         .'<p>Quedando atentos a sus comentarios y mejoras'
                         .'<p>Saludos,<br>Recursos Humanos & TI</p>';
 
-                Mail::raw(
+                Mail::html(
                     $cuerpo,
                     function ($message) use ($supervisor, $week, $reloj, $lista) {
                         $mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
