@@ -31,7 +31,7 @@ class reporteGeneral implements ShouldQueue
         $service = new ExcelReportService;
         $filePath = $service->generateWorkOrderReport();
         $senders = ['jamoreno@mx.bergstrominc.com', 'jrodriguez@mx.bergstrominc.com', 'mlguzman@mx.bergstrominc.com',
-            'vpichardo@mx.bergstrominc.com', 'apacheco@mx.bergstrominc.com', 'jcervera@mx.bergstrominc.com', 'lramos@mx.bergstrominc.com',
+            'apacheco@mx.bergstrominc.com', 'jcervera@mx.bergstrominc.com', 'lramos@mx.bergstrominc.com',
             'emedina@mx.bergstrominc.com', 'drocha@mx.bergstrominc.com', 'enunez@mx.bergstrominc.com', 'dflores@mx.bergstrominc.com',
             'eceron@mx.bergstrominc.com', 'hsuarez@mx.bergstrominc.com', 'egaona@mx.bergstrominc.com', 'jolaes@mx.bergstrominc.com',
             'dvillalpando@mx.bergstrominc.com', 'apreciado@mx.bergstrominc.com',  'gceron@mx.bergstrominc.com',
