@@ -52,7 +52,7 @@
                                                         <label for="finish_work_order">{{ __('Finish Work Order')}}</label>
                                                     </div>
                                                     <div class='form-group col-lg-5'>
-                                                        <input type="text" class="form-control" name="finish_work_order" id="finish_work_order"  maxlength="6"  minlength="6" required >
+                                                        <input type="text" class="form-control" name="finish_work_order" id="finish_work_order"  maxlength="6"  minlength="3" required >
                                                     </div>
                                                 </div>
                                             </form>
@@ -72,7 +72,7 @@
                                                          <label for="change_qty">{{ __('Work Order')}}</label>
                                                         </div>
                                                         <div >
-                                                            <input type="text" class="form-control" name="change_qty" id="change_qty"  maxlength="6"  minlength="6" required >
+                                                            <input type="text" class="form-control" name="change_qty" id="change_qty"  maxlength="6"  minlength="3" required >
                                                         </div>
                                                     </div>
                                                     <div class="col-lg-5 mb-4">
@@ -108,7 +108,7 @@
                                                          <label for="change_qty">{{ __('cancel_order')}}</label>
                                                         </div>
                                                         <div >
-                                                            <input type="text" class="form-control" name="cancel_order" id="cancel_order"  maxlength="6"  minlength="6" required >
+                                                            <input type="text" class="form-control" name="cancel_order" id="cancel_order"  maxlength="6"  minlength="3" required >
                                                         </div>
                                                     </div>
                                                     <div class="col-lg-2 mb-4">
