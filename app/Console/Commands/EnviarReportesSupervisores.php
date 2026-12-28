@@ -63,8 +63,8 @@ class EnviarReportesSupervisores extends Command
                     function ($message) use ($supervisor, $week, $reloj, $lista) {
                         $mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
                         // $message->to('jgarrido@mx.bergstrominc.com')
-                        $message->to($supervisor->email)
-
+                        $message->from('incidencias_semanales_rh@mx.bergstrominc.com')
+                            ->to($supervisor->email)
                             ->cc([
                                 'paguilar@mx.bergstrominc.com',
                                 'mabibarra@mx.bergstrominc.com',
