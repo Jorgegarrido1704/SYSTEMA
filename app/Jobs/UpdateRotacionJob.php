@@ -29,7 +29,8 @@ class UpdateRotacionJob implements ShouldQueue
     public function handle(): void
     {
         $now = Carbon::now();
-        $week = $now->week();
+        $week = $now->isoWeek();
+        $year = $now->isoWeekYear();
         $today = $now->format('Y-m-d');
 
         $days = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
@@ -40,7 +41,7 @@ class UpdateRotacionJob implements ShouldQueue
         $registros = DB::table('assistence')
             ->select($column, DB::raw('COUNT(*) as total'))
             ->where('week', $week)
-            ->where('yearOfAssistence', $now->year)
+            ->where('yearOfAssistence', $year)
             ->groupBy($column)
             ->pluck('total', $column);
 
