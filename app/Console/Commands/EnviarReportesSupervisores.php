@@ -25,7 +25,7 @@ class EnviarReportesSupervisores extends Command
         $week = (int) ($this->argument('semana') ?? Carbon::now()->isoWeek());
 
         $nombres = personalBergsModel::whereNotNull('employeeLider')
-            ->where('employeeLider', '!=', '')
+            ->whereNotIn('employeeName', ['Hector Canor', ''])
             ->distinct()
             ->pluck('employeeLider');
 
