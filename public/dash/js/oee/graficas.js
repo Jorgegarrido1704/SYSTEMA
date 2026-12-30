@@ -18,8 +18,8 @@ function cortes() {
         fetch(url_cortes)
             .then((response) => response.json())
             .then((data) => {
-                  console.log("Datos recibidos de todas las máquinas:", data);
-                  alert("Datos recibidos de todas las máquinas: " + JSON.stringify(data));
+              //    console.log("Datos recibidos de todas las máquinas:", data);
+                //  alert("Datos recibidos de todas las máquinas: " + JSON.stringify(data));
                 //   document.getElementById('cortes').value = data.totalCortes;
                 document.getElementById("oee").innerHTML = data.oee;
 
@@ -72,7 +72,7 @@ function cortes() {
 
                 if (canvas) {
                     let ctx = canvas.getContext("2d");
-
+                    //disponibilidad
                     new Chart(ctx, {
                         type: "doughnut",
                         data: {
@@ -115,7 +115,7 @@ function cortes() {
                     });
 
                     let ctx2 = canvasCalidad.getContext("2d");
-
+                    // calidad
                     new Chart(ctx2, {
                         type: "doughnut",
                         data: {
@@ -174,6 +174,14 @@ function cortes() {
                                         <td><strong>${(productividad ) ?? 0}</strong></td>
                                     </tr>`;
 
+                    }else if(productividad>cortesPlaneados) {
+                         tbodycorte.innerHTML += `
+                                    <tr>
+                                        <td>${cortesPlaneados ?? 0}</td>
+                                        <td>${productividad ?? 0}</td>
+                                        <td><strong>${(productividad - cortesPlaneados ) ?? 0}</strong></td>
+                                    </tr>`;
+                        porcentajeProductividad = 100;
                     } else {
                          tbodycorte.innerHTML += `
                                     <tr>
